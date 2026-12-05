@@ -360,7 +360,7 @@ public class FamilyController extends BaseController {
                 || (note != null && note.length() > 255)
                 || (isValidBudgetPeriod(month, year)
                     && familyIncomePlanningService.getAvailableCategoryNames(freshUser, month, year).stream()
-                        .noneMatch(name -> name.equalsIgnoreCase(categoryName == null ? "" : categoryName.trim())))) {
+                        .noneMatch(name -> name.equalsIgnoreCase(categoryName.trim())))) {
             redirectAttributes.addFlashAttribute("errorMessage", msg("family.shared.income.invalidTarget"));
         } else {
             familyIncomePlanningService.saveCategoryTarget(freshUser, month, year, categoryName, targetAmount, note);
@@ -726,7 +726,7 @@ public class FamilyController extends BaseController {
         if (startingBalance == null) startingBalance = 0.0;
 
         byte[] xlsx = familySharedDayExportService.export(
-                freshUser, date, dayName, txs, startingBalance,
+                date, dayName, txs, startingBalance,
                 org.springframework.context.i18n.LocaleContextHolder.getLocale());
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -799,8 +799,7 @@ public class FamilyController extends BaseController {
             if (dayName != null && !dayName.isBlank() && !dayName.equals(day.dayName())) return false;
             if ("positive".equals(balance) && day.balance() < 0) return false;
             if ("negative".equals(balance) && day.balance() >= 0) return false;
-            if ("zero".equals(balance) && day.balance() != 0) return false;
-            return true;
+            return !"zero".equals(balance) || day.balance() == 0;
         }).toList();
     }
 

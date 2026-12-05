@@ -169,7 +169,7 @@ public class NoteExportService {
             c4.setCellStyle(bodyStyle);
 
             Cell c5 = r.createCell(5);
-            c5.setCellValue(Boolean.TRUE.equals(n.isPinned()) ? yes : no);
+            c5.setCellValue(n.isPinned() ? yes : no);
             c5.setCellStyle(centerStyle);
 
             Cell c6 = r.createCell(6);

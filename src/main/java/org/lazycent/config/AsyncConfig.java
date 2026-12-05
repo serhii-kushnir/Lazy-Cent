@@ -55,16 +55,10 @@ public class AsyncConfig implements AsyncConfigurer {
      */
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return (ex, method, params) -> {
-            log.error("Помилка у @Async-методі {}.{}(): {}",
-                    method.getDeclaringClass().getSimpleName(),
-                    method.getName(),
-                    ex.getMessage(),
-                    ex);
-
-            // TODO: якщо з'явиться MeterRegistry — інкрементувати
-            // meterRegistry.counter("lazycent.async.errors",
-            //         "method", method.getName()).increment();
-        };
+        return (ex, method, params) -> log.error("Помилка у @Async-методі {}.{}(): {}",
+                method.getDeclaringClass().getSimpleName(),
+                method.getName(),
+                ex.getMessage(),
+                ex);
     }
 }

@@ -14,8 +14,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Map;
@@ -46,7 +44,8 @@ public class NoteController extends BaseController {
 
         Page<Note> page0 = noteService.getFamilySharedNotesPaged(
                 currentUser, "", "", "all", false,
-                0, FAMILY_NOTES_PAGE_SIZE, resolveFamilySort("default"));
+                0, FAMILY_NOTES_PAGE_SIZE,
+                Sort.by("pinned").descending().and(Sort.by("updatedAt").descending()));
 
         long[] badges = noteService.countFamilySharedBadges(currentUser, "", "", false);
 
@@ -58,19 +57,6 @@ public class NoteController extends BaseController {
         model.addAttribute("familyNotesBadgeMine", badges[1]);
         model.addAttribute("currentUser", currentUser);
         return "family/notes";
-    }
-
-    private static Sort resolveFamilySort(String sortKey) {
-        if (sortKey == null || sortKey.isBlank()) {
-            return Sort.by("pinned").descending().and(Sort.by("updatedAt").descending());
-        }
-        return switch (sortKey) {
-            case "title"   -> Sort.by("title").ascending();
-            case "author"  -> Sort.by("owner.username").ascending();
-            case "created" -> Sort.by("createdAt").descending();
-            case "updated" -> Sort.by("updatedAt").descending();
-            default        -> Sort.by("pinned").descending().and(Sort.by("updatedAt").descending());
-        };
     }
 
     // ==================== СТОРІНКА ====================

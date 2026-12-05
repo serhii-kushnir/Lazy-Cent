@@ -37,7 +37,7 @@ class PasswordResetServiceIntegrationTest {
     @Autowired private PasswordResetTokenRepository tokenRepository;
     @Autowired private ApplicationEvents applicationEvents;
 
-    // @MockBean — щоб listener не робив реальних викликів SMTP
+    @Autowired
     @MockBean private MailService mailService;
 
     private User user;

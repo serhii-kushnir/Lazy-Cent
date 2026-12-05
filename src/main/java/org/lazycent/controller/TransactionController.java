@@ -144,7 +144,6 @@ public class TransactionController extends BaseController {
     @ResponseBody
     public Map<String, Object> bulkDeleteExpenses(
             @RequestParam("ids") List<Long> ids,
-            @RequestParam(value = "returnTo", required = false) String returnTo,
             Authentication authentication) {
         User user = getCurrentUser(authentication);
         if (user == null) return Map.of("success", false, "error", "Unauthorized");
@@ -161,7 +160,6 @@ public class TransactionController extends BaseController {
     @ResponseBody
     public Map<String, Object> bulkDeleteIncomes(
             @RequestParam("ids") List<Long> ids,
-            @RequestParam(value = "returnTo", required = false) String returnTo,
             Authentication authentication) {
         User user = getCurrentUser(authentication);
         if (user == null) return Map.of("success", false, "error", "Unauthorized");

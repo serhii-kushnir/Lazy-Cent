@@ -49,8 +49,6 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     // ==================== LEGACY (без пагінації) ====================
 
-    List<Note> findByOwnerOrderByPinnedDescUpdatedAtDesc(User owner);
-
     List<Note> findByOwner(User owner);
 
     // ==================== PAGINATED (sort через Pageable) ====================
@@ -67,14 +65,6 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     long countByOwnerAndArchivedTrue(User owner);
 
-    @Query("SELECT COUNT(n) FROM Note n " +
-            "WHERE n.owner.family.id = :familyId " +
-            "AND n.shareWithFamily = true " +
-            "AND n.archived = false")
-    long countSharedWithFamily(@Param("familyId") Long familyId);
-
-    // ==================== BULK ====================
-
     @Modifying
     @Query("DELETE FROM Note n WHERE n.owner = :owner AND n.archived = true")
     int deleteArchivedByOwner(@Param("owner") User owner);
@@ -86,16 +76,6 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
     @EntityGraph(attributePaths = {"owner"})
     @Query("SELECT n FROM Note n WHERE n.id = :id")
     Optional<Note> findByIdWithOwner(@Param("id") Long id);
-
-    // ==================== FAMILY ====================
-
-    @EntityGraph(attributePaths = {"owner"})
-    @Query("SELECT n FROM Note n " +
-            "WHERE n.owner.family.id = :familyId " +
-            "AND n.shareWithFamily = true " +
-            "AND n.archived = false " +
-            "ORDER BY n.updatedAt DESC")
-    List<Note> findSharedWithFamily(@Param("familyId") Long familyId);
 
     // ==================== SEARCH (paginated, sort через Pageable) ====================
 
@@ -114,22 +94,6 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
     Page<Note> searchArchived(@Param("owner") User owner,
                               @Param("q") String q,
                               Pageable pageable);
-
-    // ==================== LEGACY SEARCH (без пагінації) ====================
-
-    @Query("SELECT n FROM Note n WHERE n.owner = :owner " +
-            "AND (LOWER(n.title) LIKE LOWER(CONCAT('%', :query, '%')) " +
-            "OR LOWER(n.content) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "ORDER BY n.pinned DESC, n.updatedAt DESC")
-    List<Note> searchNotes(@Param("owner") User owner, @Param("query") String query);
-
-    @Query("SELECT n FROM Note n WHERE n.owner = :owner AND n.archived = :archived " +
-            "AND (LOWER(n.title) LIKE LOWER(CONCAT('%', :query, '%')) " +
-            "OR LOWER(n.content) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "ORDER BY n.pinned DESC, n.updatedAt DESC")
-    List<Note> searchNotes(@Param("owner") User owner,
-                           @Param("archived") boolean archived,
-                           @Param("query") String query);
 
     // ==================== COUNTS ====================
     long countByOwnerAndShareWithFamilyTrue(User owner);

@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Перевіряє локалізацію повідомлень у {@link NoteController}.
  *
- * <p><b>Чому .sessionAttr, а не LocaleContextHolder:</b>
+ * <p><b>Чому sessionAttr, а не LocaleContextHolder:</b>
  * {@link SessionLocaleResolver} читає локаль ТІЛЬКИ з сесії під ключем
  * {@link SessionLocaleResolver#LOCALE_SESSION_ATTRIBUTE_NAME}.
  * {@code LocaleContextHolder.setLocale(...)} у {@code @BeforeEach}
@@ -49,6 +49,7 @@ class NoteControllerLocalizationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
+    @Autowired
     @MockBean private NoteService noteService;
 
     private User testUser;

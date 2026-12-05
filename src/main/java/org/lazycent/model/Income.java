@@ -19,14 +19,14 @@ public class Income {
     private Long id;
 
     /**
-     * P2.c: LAZY. Див. коментар в {@link Expense#dayBudget}.
+     * P2.c: LAZY. Див. коментар в {@code Expense.dayBudget}.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "day_budget_id", nullable = false)
     private DayBudget dayBudget;
 
     /**
-     * P2.c: LAZY. Див. коментар в {@link Expense#category}.
+     * P2.c: LAZY. Див. коментар в {@code Expense.category}.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)

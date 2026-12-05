@@ -80,7 +80,7 @@ public class RedirectUtils {
             refererPort = "https".equals(scheme) ? 443 : 80;
         }
 
-        int requestPort = resolvePort(request, scheme);
+        int requestPort = resolvePort(request);
         return refererPort == requestPort;
     }
 
@@ -118,7 +118,7 @@ public class RedirectUtils {
      *   <li>{@code request.getServerPort()} — fallback</li>
      * </ol>
      */
-    private int resolvePort(HttpServletRequest request, String scheme) {
+    private int resolvePort(HttpServletRequest request) {
         if (!trustProxy) {
             return request.getServerPort();
         }

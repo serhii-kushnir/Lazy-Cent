@@ -30,7 +30,7 @@ public class Note {
     @Column(nullable = false)
     private Long version = 0L;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false)
     private String title;
 
     @Column(length = 5000)

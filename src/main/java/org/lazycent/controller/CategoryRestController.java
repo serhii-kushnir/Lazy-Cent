@@ -2,7 +2,6 @@ package org.lazycent.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.lazycent.model.Category;
 import org.lazycent.model.User;
 import org.lazycent.model.dto.CategoryDto;
 import org.lazycent.service.CategoryService;

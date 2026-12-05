@@ -117,11 +117,10 @@ class UserServiceTest {
         assertThat(userService.findByEmail("ghost@example.com")).isNull();
     }
 
-    // ==================== DEPRECATED ====================
+    // ==================== REGISTRATION / OAUTH2 ====================
 
     @Test
-    @SuppressWarnings("deprecation")
-    void registerUser_withoutEmail_delegatesToFullVersion() {
+    void registerUser_withoutEmail() {
         when(userRepository.findByUsername("newuser")).thenReturn(Optional.empty());
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
             User u = inv.getArgument(0);
@@ -129,7 +128,7 @@ class UserServiceTest {
             return u;
         });
 
-        User result = userService.registerUser("newuser", "Password1!");
+        User result = userService.registerUser("newuser", "Password1!", null);
 
         assertThat(result.getUsername()).isEqualTo("newuser");
         assertThat(result.getEmail()).isNull();
@@ -137,8 +136,7 @@ class UserServiceTest {
     }
 
     @Test
-    @SuppressWarnings("deprecation")
-    void saveOAuth2User_delegatesToSaveOrUpdate() {
+    void saveOrUpdateOAuth2User_createsUser() {
         when(userRepository.findByProviderAndProviderId("google", "g-123"))
                 .thenReturn(Optional.empty());
         when(userRepository.findByEmail("g@example.com")).thenReturn(Optional.empty());
@@ -148,7 +146,7 @@ class UserServiceTest {
             return u;
         });
 
-        User result = userService.saveOAuth2User(
+        User result = userService.saveOrUpdateOAuth2User(
                 "google", "g-123", "g@example.com", "Google User");
 
         assertThat(result.getProvider()).isEqualTo("google");

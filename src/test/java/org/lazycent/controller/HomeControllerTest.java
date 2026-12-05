@@ -33,8 +33,11 @@ class HomeControllerTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
+    @Autowired
     @MockBean private BudgetService budgetService;
+    @Autowired
     @MockBean private CategoryService categoryService;
+    @Autowired
     @MockBean private DayBudgetRepository dayBudgetRepository;
 
     private User testUser;

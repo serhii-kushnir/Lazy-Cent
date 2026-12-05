@@ -46,7 +46,9 @@ class AuthControllerRegisterTest {
 
     @Autowired private MockMvc mockMvc;
 
-    @MockBean private UserService userService;
+    @Autowired
+    @MockBean
+    private UserService userService;
 
     @BeforeEach
     void setUp() {

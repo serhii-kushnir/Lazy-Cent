@@ -24,7 +24,6 @@ public class BudgetPlanningService {
     private final CategoryBudgetLimitRepository categoryBudgetLimitRepository;
     private final ExpenseRepository expenseRepository;
     private final IncomeRepository incomeRepository;
-    private final DayBudgetRepository dayBudgetRepository;
     private final CategoryService categoryService;
 
     // ==================== ЗАГАЛЬНИЙ БЮДЖЕТ ====================
@@ -295,7 +294,7 @@ public class BudgetPlanningService {
     // === INCOME TARGET ===
 
     @Transactional
-    public BudgetPlan saveOrUpdateIncomePlan(User user, int month, int year, Double targetIncome) {
+    public void saveOrUpdateIncomePlan(User user, int month, int year, Double targetIncome) {
         BudgetPlan plan = budgetPlanRepository
                 .findByOwnerAndBudgetMonthAndBudgetYearAndPlanType(user, month, year, "INCOME")
                 .orElseGet(BudgetPlan::new);
@@ -304,7 +303,7 @@ public class BudgetPlanningService {
         plan.setBudgetYear(year);
         plan.setTotalBudget(targetIncome);
         plan.setPlanType("INCOME");
-        return budgetPlanRepository.save(plan);
+        budgetPlanRepository.save(plan);
     }
 
     public BudgetPlan getIncomePlan(User user, int month, int year) {

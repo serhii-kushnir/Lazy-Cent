@@ -39,6 +39,7 @@ class RestApiExceptionHandlerTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
     @MockBean
     private CategoryService categoryService;
 

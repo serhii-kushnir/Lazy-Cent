@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Unit-тест для {@link RateLimitFilter}.
  * <p>
- * Не піднімає Spring-контекст — просто перевіряє внутрішню логіку фільтра.
+ * Не підійматим Spring-контекст — просто перевіряє внутрішню логіку фільтра.
  */
 class RateLimitFilterTest {
 
@@ -60,7 +60,7 @@ class RateLimitFilterTest {
         // ВАЖЛИВО: приводимо до Map<String, Deque<Long>>, не Map<String, ?>
         @SuppressWarnings("unchecked")
         Map<String, Deque<Long>> attemptsByIp = (Map<String, Deque<Long>>)
-                getField(filter, "attemptsByIp").get(filter);
+                getAttemptsByIpField().get(filter);
 
         // Симулюємо старі записи (з timestamps 2 хв тому)
         long oldTimestamp = System.currentTimeMillis() - 120_000;
@@ -80,7 +80,7 @@ class RateLimitFilterTest {
     void cleanupExpiredEntries_keepsRecentEntries() throws Exception {
         @SuppressWarnings("unchecked")
         Map<String, Deque<Long>> attemptsByIp = (Map<String, Deque<Long>>)
-                getField(filter, "attemptsByIp").get(filter);
+                getAttemptsByIpField().get(filter);
 
         long recentTimestamp = System.currentTimeMillis() - 1_000;   // 1 сек тому
         attemptsByIp.put("192.168.1.1", new ArrayDeque<>(List.of(recentTimestamp)));
@@ -91,8 +91,8 @@ class RateLimitFilterTest {
         assertThat(attemptsByIp).containsKey("192.168.1.1");
     }
 
-    private static Field getField(Object target, String fieldName) throws NoSuchFieldException {
-        Field field = target.getClass().getDeclaredField(fieldName);
+    private static Field getAttemptsByIpField() throws NoSuchFieldException {
+        Field field = RateLimitFilter.class.getDeclaredField("attemptsByIp");
         field.setAccessible(true);
         return field;
     }

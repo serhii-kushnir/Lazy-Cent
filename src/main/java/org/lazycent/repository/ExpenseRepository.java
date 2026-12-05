@@ -26,26 +26,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     // ==================== ПІДСУМКИ ====================
 
-    @Query("SELECT SUM(e.amount) FROM Expense e WHERE e.dayBudget.date = :date")
-    Double sumExpensesByDate(@Param("date") LocalDate date);
-
-    @Query("SELECT e.category, SUM(e.amount) FROM Expense e " +
-            "WHERE e.dayBudget.date BETWEEN :startDate AND :endDate " +
-            "GROUP BY e.category")
-    List<Object[]> sumExpensesByCategory(@Param("startDate") LocalDate startDate,
-                                         @Param("endDate") LocalDate endDate);
-
-    @Query("SELECT SUM(e.amount) FROM Expense e WHERE e.dayBudget.date = :date AND e.dayBudget.owner = :user")
-    Double sumExpensesByDateAndUser(@Param("date") LocalDate date, @Param("user") User user);
-
-    @Query("SELECT e.category, SUM(e.amount) FROM Expense e " +
-            "WHERE e.dayBudget.date BETWEEN :startDate AND :endDate " +
-            "AND e.dayBudget.owner = :user " +
-            "GROUP BY e.category")
-    List<Object[]> sumExpensesByCategoryAndUser(@Param("startDate") LocalDate startDate,
-                                                @Param("endDate") LocalDate endDate,
-                                                @Param("user") User user);
-
     @Query("SELECT SUM(e.amount) FROM Expense e " +
             "WHERE e.dayBudget.date BETWEEN :start AND :end AND e.dayBudget.owner = :user")
     Double sumExpensesByDateBetweenAndUser(@Param("start") LocalDate start,
@@ -114,18 +94,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("familyId") Long familyId,
             @Param("start") LocalDate start,
             @Param("end") LocalDate end);
-
-    /**
-     * Сума витрат за всі дні СТРОГО ДО {@code date} (не включаючи сам день).
-     * Для обчислення накопиченого балансу.
-     */
-    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM Expense e " +
-            "WHERE e.dayBudget.owner = :user AND e.dayBudget.date < :date")
-    Double sumExpensesBefore(@Param("user") User user, @Param("date") LocalDate date);
-
-    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM Expense e " +
-            "WHERE e.dayBudget.owner = :user AND e.dayBudget.date <= :date")
-    Double sumExpensesUpTo(@Param("user") User user, @Param("date") LocalDate date);
 
     @Query("SELECT e.dayBudget.date, COALESCE(SUM(e.amount), 0.0) " +
             "FROM Expense e " +

@@ -206,7 +206,7 @@ public class FamilyApiController extends BaseController {
     }
 
     /**
-     * Оновлює {@link SecurityContext} свіжим {@code User} з БД.
+     * Оновлює {@link SecurityContextHolder} свіжим {@code User} з БД.
      *
      * <p><b>Навіщо:</b> після {@code createFamily / leaveFamily / deleteFamily}
      * змінюється {@code user.familyId}, але {@code Authentication.principal}

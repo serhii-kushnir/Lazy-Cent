@@ -34,8 +34,13 @@ class BudgetControllerTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
-    @MockBean private BudgetPlanningService budgetPlanningService;
-    @MockBean private CategoryService categoryService;
+    @Autowired
+    @MockBean
+    private BudgetPlanningService budgetPlanningService;
+
+    @Autowired
+    @MockBean
+    private CategoryService categoryService;
 
     private User testUser;
 

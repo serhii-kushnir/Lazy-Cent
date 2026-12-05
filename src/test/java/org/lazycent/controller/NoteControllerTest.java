@@ -3,10 +3,8 @@ package org.lazycent.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.lazycent.model.Note;
 import org.lazycent.model.User;
 import org.lazycent.repository.UserRepository;
-import org.lazycent.service.FamilyService;
 import org.lazycent.service.NoteService;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -17,7 +15,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -28,9 +25,6 @@ class NoteControllerTest {
 
     @Mock
     private NoteService noteService;
-
-    @Mock
-    private FamilyService familyService;
 
     @Mock
     private UserRepository userRepository;
@@ -68,9 +62,6 @@ class NoteControllerTest {
     @Test
     void updateNote_redirectsWithSuccess() {
         RedirectAttributes ra = mock(RedirectAttributes.class);
-        when(noteService.updateNote(anyLong(), anyString(), any(), any(), any(), any(), any()))
-                .thenReturn(new Note());
-
         String view = controller.updateNote(
                 10L,
                 "Нова назва",

@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * на чисту БД і що Hibernate {@code ddl-auto: validate} проходить.
  *
  * <p><b>Навіщо:</b> в {@code application-test.yaml} Flyway вимкнено
- * (щоб не сповільнювати unit-тести і щоб Hibernate сам створював схему
+ * (щоб не сповільнювати unit-тести та щоб Hibernate сам створював схему
  * під кожен тест). Але це означає, що SQL-міграції ніколи не виконуються
  * в тестах — і синтаксична помилка в {@code V2}/{@code V3} виявиться
  * тільки в проді.
@@ -34,7 +34,7 @@ class FlywayMigrationTest {
 
     /**
      * Smoke-тест: контекст піднявся — значить Flyway застосував усі
-     * міграції і Hibernate {@code validate} пройшов.
+     * міграції та Hibernate {@code validate} пройшов.
      */
     @Test
     void contextLoads_withAllMigrationsApplied() {
@@ -139,23 +139,32 @@ class FlywayMigrationTest {
                 "IDX_CBL_USER"
         );
 
-        Set<String> actualIndexes = new HashSet<>();
-
-        try (Connection conn = dataSource.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(
-                     "SELECT DISTINCT index_name " +
-                             "FROM INFORMATION_SCHEMA.INDEX_COLUMNS " +
-                             "WHERE table_schema = 'PUBLIC'")) {
-
-            while (rs.next()) {
-                actualIndexes.add(rs.getString("index_name").toUpperCase());
-            }
-        }
+        Set<String> actualIndexes = getPublicSchemaIndexes();
 
         assertThat(actualIndexes)
                 .as("Усі індекси з V2 мають бути створені")
                 .containsAll(expectedIndexes);
+    }
+
+    private Set<String> getPublicSchemaIndexes() throws SQLException {
+        Set<String> indexes = new HashSet<>();
+        try (Connection conn = dataSource.getConnection();
+             ResultSet tables = conn.getMetaData().getTables(
+                     null, "PUBLIC", "%", new String[]{"TABLE"})) {
+            while (tables.next()) {
+                String tableName = tables.getString("TABLE_NAME");
+                try (ResultSet tableIndexes = conn.getMetaData().getIndexInfo(
+                        null, "PUBLIC", tableName, false, false)) {
+                    while (tableIndexes.next()) {
+                        String indexName = tableIndexes.getString("INDEX_NAME");
+                        if (indexName != null) {
+                            indexes.add(indexName.toUpperCase());
+                        }
+                    }
+                }
+            }
+        }
+        return indexes;
     }
 
     // ==================== БАЗОВІ ТАБЛИЦІ ====================

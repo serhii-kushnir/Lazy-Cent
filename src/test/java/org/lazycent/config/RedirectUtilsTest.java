@@ -74,8 +74,8 @@ class RedirectUtilsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "https://evil.com/phishing",
-            "http://evil.com",
-            "http://localhost:9999/home",          // свій хост, але чужий порт
+            "https://evil.com",
+            "https://localhost:9999/home",         // свій хост, але чужий порт
             "//evil.com/path",
             "javascript:alert(1)",
             "data:text/html,<script>alert(1)</script>",
@@ -89,7 +89,7 @@ class RedirectUtilsTest {
 
     @Test
     void malformedUri_redirectsToRoot() {
-        assertThat(redirectUtils.redirectToReferer(requestWithReferer("http://[invalid")))
+        assertThat(redirectUtils.redirectToReferer(requestWithReferer("https://[invalid")))
                 .isEqualTo("redirect:/");
     }
 

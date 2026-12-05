@@ -16,13 +16,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.lazycent.service.AllDaysExportService;
 import org.springframework.context.i18n.LocaleContextHolder;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
 
 import java.time.LocalDate;
 
@@ -201,7 +200,7 @@ public class DayController extends BaseController {
 
     private String getFirstErrorMessage(BindingResult bindingResult) {
         return bindingResult.getAllErrors().stream()
-                .map(e -> e.getDefaultMessage())
+                .map(ObjectError::getDefaultMessage)
                 .filter(java.util.Objects::nonNull)
                 .findFirst()
                 .orElseGet(() -> msg("error.form.invalid"));

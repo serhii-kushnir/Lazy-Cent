@@ -31,18 +31,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Deprecated
     Optional<User> findByProviderId(String providerId);
 
-    // ==================== ТОЧКОВІ UPDATE (не чіпають колекції) ====================
-
-    @Modifying
-    @Transactional
-    @Query("UPDATE User u SET u.preferredCurrency = :currency WHERE u.id = :id")
-    int updatePreferredCurrency(@Param("id") Long id, @Param("currency") String currency);
-
     @Modifying
     @Transactional
     @Query("UPDATE User u SET u.preferredLanguage = :language WHERE u.id = :id")
-    int updatePreferredLanguage(@Param("id") Long id, @Param("language") String language);
+    void updatePreferredLanguage(@Param("id") Long id, @Param("language") String language);
 
     List<User> findByFamily(Family family);
-    List<User> findByFamilyAndIdNot(Family family, Long userId);
 }

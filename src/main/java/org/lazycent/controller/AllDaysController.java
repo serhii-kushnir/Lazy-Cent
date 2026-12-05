@@ -29,8 +29,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AllDaysController extends BaseController {
 
-    private static final int DEFAULT_PAGE_SIZE = 50;
-
     private final BudgetService budgetService;
     private final AllDaysExportService allDaysExportService;
     private final TemplateDataService templateDataService;

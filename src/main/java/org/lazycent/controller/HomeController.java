@@ -25,6 +25,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HomeController extends BaseController {
 
+    private static final int RECENT_TRANSACTION_LIMIT = 6;
+    private static final int RECENT_DAY_LIMIT = 3;
+    private static final int TOP_CATEGORY_LIMIT = 3;
+
     private final BudgetService budgetService;
     private final FamilyService familyService;
     private final BudgetPlanningService budgetPlanningService;
@@ -86,11 +90,11 @@ public class HomeController extends BaseController {
         }
 
         // === Останні транзакції (6) ===
-        model.addAttribute("recentTransactions", getRecentTransactions(user, 6));
+        model.addAttribute("recentTransactions", getRecentTransactions(user));
 
         // === Топ категорій (витрати + доходи) + їхні суми ===
-        List<CategoryExpenseItem> topCategories = getTopCategories(monthSummary, 3);
-        List<CategoryExpenseItem> topIncomeCategories = getTopIncomeCategories(monthSummary, 3);
+        List<CategoryExpenseItem> topCategories = getTopCategories(monthSummary);
+        List<CategoryExpenseItem> topIncomeCategories = getTopIncomeCategories(monthSummary);
         model.addAttribute("topCategories", topCategories);
         model.addAttribute("topIncomeCategories", topIncomeCategories);
         model.addAttribute("topExpensesTotal", topCategories.stream()
@@ -107,17 +111,30 @@ public class HomeController extends BaseController {
 
     // ==================== HELPERS ====================
 
-    private List<RecentTransactionDto> getRecentTransactions(User user, int limit) {
+    private List<RecentTransactionDto> getRecentTransactions(User user) {
         List<LocalDate> recentDates = dayBudgetRepository
-                .findRecentDates(user, PageRequest.of(0, 3));
+                .findRecentDates(user, PageRequest.of(0, RECENT_DAY_LIMIT));
         if (recentDates.isEmpty()) return List.of();
 
         List<DayBudget> recentDays = dayBudgetRepository
                 .findByOwnerAndDateInOrderByDateAsc(user, recentDates);
         if (recentDays.isEmpty()) return List.of();
 
+        List<RecentTransactionDto> all = getTransactionsForDays(recentDays);
+
+        all.sort(Comparator
+                .comparing(RecentTransactionDto::date).reversed()
+                .thenComparing(t -> t.time() != null ? t.time() : LocalTime.MIN,
+                        Comparator.reverseOrder()));
+
+        return all.size() > RECENT_TRANSACTION_LIMIT
+                ? all.subList(0, RECENT_TRANSACTION_LIMIT)
+                : all;
+    }
+
+    private List<RecentTransactionDto> getTransactionsForDays(List<DayBudget> days) {
         List<RecentTransactionDto> all = new ArrayList<>();
-        for (DayBudget d : recentDays) {
+        for (DayBudget d : days) {
             for (Expense e : d.getExpenses()) {
                 all.add(new RecentTransactionDto(
                         e.getId(), d.getDate(), e.getTime(),
@@ -136,15 +153,10 @@ public class HomeController extends BaseController {
             }
         }
 
-        all.sort(Comparator
-                .comparing(RecentTransactionDto::date).reversed()
-                .thenComparing(t -> t.time() != null ? t.time() : LocalTime.MIN,
-                        Comparator.reverseOrder()));
-
-        return all.size() > limit ? all.subList(0, limit) : all;
+        return all;
     }
 
-    private List<CategoryExpenseItem> getTopCategories(TotalBudget monthSummary, int limit) {
+    private List<CategoryExpenseItem> getTopCategories(TotalBudget monthSummary) {
         if (monthSummary == null || monthSummary.getExpensesByCategory() == null
                 || monthSummary.getExpensesByCategory().isEmpty()) {
             return List.of();
@@ -157,7 +169,7 @@ public class HomeController extends BaseController {
         return byCategory.entrySet().stream()
                 .filter(e -> e.getValue() != null && e.getValue() > 0)
                 .sorted(Map.Entry.<Category, Double>comparingByValue().reversed())
-                .limit(limit)
+                .limit(TOP_CATEGORY_LIMIT)
                 .map(e -> new CategoryExpenseItem(
                         e.getKey().getName(),
                         e.getValue(),
@@ -165,7 +177,7 @@ public class HomeController extends BaseController {
                 .toList();
     }
 
-    private List<CategoryExpenseItem> getTopIncomeCategories(TotalBudget monthSummary, int limit) {
+    private List<CategoryExpenseItem> getTopIncomeCategories(TotalBudget monthSummary) {
         if (monthSummary == null || monthSummary.getIncomesByCategory() == null
                 || monthSummary.getIncomesByCategory().isEmpty()) {
             return List.of();
@@ -178,7 +190,7 @@ public class HomeController extends BaseController {
         return byCategory.entrySet().stream()
                 .filter(e -> e.getValue() != null && e.getValue() > 0)
                 .sorted(Map.Entry.<Category, Double>comparingByValue().reversed())
-                .limit(limit)
+                .limit(TOP_CATEGORY_LIMIT)
                 .map(e -> new CategoryExpenseItem(
                         e.getKey().getName(),
                         e.getValue(),

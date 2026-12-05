@@ -6,7 +6,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,13 +14,12 @@ import static org.mockito.Mockito.when;
 
 class CustomOAuth2UserTest {
 
-    private OAuth2User oAuth2User;
     private User user;
     private CustomOAuth2User customOAuth2User;
 
     @BeforeEach
     void setUp() {
-        oAuth2User = mock(OAuth2User.class);
+        OAuth2User oAuth2User = mock(OAuth2User.class);
         when(oAuth2User.getAttributes()).thenReturn(Map.of("sub", "12345", "email", "u@example.com"));
 
         user = new User();

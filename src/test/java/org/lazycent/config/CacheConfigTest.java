@@ -1,10 +1,11 @@
 package org.lazycent.config;
 
-import com.github.benmanes.caffeine.cache.Caffeine;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
+
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
@@ -40,7 +41,7 @@ class CacheConfigTest {
     @Test
     void cacheManager_canStoreAndRetrieveValues() {
         CacheManager manager = config.cacheManager();
-        Cache cache = manager.getCache("expenseCategories");
+        Cache cache = Objects.requireNonNull(manager.getCache("expenseCategories"));
 
         cache.put(1L, "test-value");
         assertThat(cache.get(1L, String.class)).isEqualTo("test-value");

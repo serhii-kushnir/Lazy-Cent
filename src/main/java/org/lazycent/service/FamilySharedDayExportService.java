@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.lazycent.model.User;
 import org.lazycent.model.dto.SharedTransactionDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -32,7 +31,7 @@ public class FamilySharedDayExportService {
     private static final DateTimeFormatter TS_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-    public byte[] export(User user, LocalDate date, String dayName,
+    public byte[] export(LocalDate date, String dayName,
                          List<SharedTransactionDto> transactions,
                          double startingBalance, Locale locale) throws IOException {
 

@@ -24,7 +24,6 @@ class BudgetPlanningServiceTest {
     private CategoryBudgetLimitRepository categoryBudgetLimitRepository;
     private ExpenseRepository expenseRepository;
     private IncomeRepository incomeRepository;
-    private DayBudgetRepository dayBudgetRepository;
     private CategoryService categoryService;
 
     private BudgetPlanningService service;
@@ -36,7 +35,6 @@ class BudgetPlanningServiceTest {
         categoryBudgetLimitRepository = mock(CategoryBudgetLimitRepository.class);
         expenseRepository = mock(ExpenseRepository.class);
         incomeRepository = mock(IncomeRepository.class);
-        dayBudgetRepository = mock(DayBudgetRepository.class);
         categoryService = mock(CategoryService.class);
 
         service = new BudgetPlanningService(
@@ -44,7 +42,6 @@ class BudgetPlanningServiceTest {
                 categoryBudgetLimitRepository,
                 expenseRepository,
                 incomeRepository,
-                dayBudgetRepository,
                 categoryService
         );
 

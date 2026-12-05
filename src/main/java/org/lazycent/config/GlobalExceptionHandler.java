@@ -7,8 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,8 +25,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 @ControllerAdvice
-@Order(Ordered.LOWEST_PRECEDENCE)
 @RequiredArgsConstructor
+@SuppressWarnings("unused")
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -38,9 +36,8 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(ClientAbortException.class)
-    public String handleClientAbort(ClientAbortException ex) {
+    public void handleClientAbort(ClientAbortException ex) {
         log.debug("Клієнт закрив з'єднання: {}", ex.getMessage());
-        return null;
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -54,13 +51,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public Object handleNoResourceFound(NoResourceFoundException ex,
-                                        HttpServletResponse response) {
+    public Object handleNoResourceFound(NoResourceFoundException ex) {
         String path = ex.getResourcePath();
-
         // Тихо ігноруємо .map файли — браузер запитує їх лише при відкритих DevTools,
         // і вони не потрібні для роботи застосунку.
-        if (path != null && path.endsWith(".map")) {
+        if (path.endsWith(".map")) {
             return ResponseEntity.notFound().build();   // 404 без рендерингу шаблону
         }
 
@@ -121,9 +116,6 @@ public class GlobalExceptionHandler {
                                          HttpServletResponse response,
                                          RedirectAttributes redirectAttributes) {
         log.error("Unexpected error: ", ex);
-
-        // Якщо відповідь уже відправлена — редірект неможливий,
-        // спроба addFlashAttribute кине "Cannot create a session after response committed"
         if (response.isCommitted()) {
             log.error("Response already committed, cannot redirect from error handler");
             return null;   // DispatcherServlet завершить обробку без exceptions

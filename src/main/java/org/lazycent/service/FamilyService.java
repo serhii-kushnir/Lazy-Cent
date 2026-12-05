@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -44,7 +43,7 @@ public class FamilyService {
     // ==================== CREATE / JOIN / LEAVE ====================
 
     @Transactional
-    public Family createFamily(User user, String name) {
+    public void createFamily(User user, String name) {
         User managed = userRepository.findById(user.getId())
                 .orElseThrow(() -> new ValidationException(msg("error.user.notFound", "Користувача не знайдено")));
         if (managed.getFamily() != null) {
@@ -62,7 +61,7 @@ public class FamilyService {
         if (trimmed.length() > 20) {
             throw new ValidationException(msg("error.family.nameMaxLength", "Максимум 20 символів"));
         }
-        if (!trimmed.matches("^[a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9\\s\\-\\_\\'\\.]+$")) {
+        if (!trimmed.matches("^[a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9\\s_'.-]+$")) {
             throw new ValidationException(msg("error.family.nameInvalidChars", "Недійсні символи"));
         }
 
@@ -81,7 +80,6 @@ public class FamilyService {
 
         log.info("Family '{}' created by {} (code={})",
                 saved.getName(), managed.getUsername(), saved.getInviteCode());
-        return saved;
     }
 
     @Transactional
@@ -389,7 +387,7 @@ public class FamilyService {
         String trimmed = newName == null ? "" : newName.trim();
         if (trimmed.length() < 2) throw new ValidationException(msg("error.family.nameMinLength", "Мінімум 2 символи"));
         if (trimmed.length() > 20) throw new ValidationException(msg("error.family.nameMaxLength", "Максимум 20 символів"));
-        if (!trimmed.matches("^[a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9\\s\\-\\_\\'\\.]+$")) throw new ValidationException(msg("error.family.nameInvalidChars", "Недійсні символи"));
+        if (!trimmed.matches("^[a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9\\s_'.-]+$")) throw new ValidationException(msg("error.family.nameInvalidChars", "Недійсні символи"));
         if (!family.getName().equalsIgnoreCase(trimmed) && familyRepository.existsByNameIgnoreCase(trimmed)) {
             throw new ValidationException(msg("error.family.nameExists", "Сім'я з такою назвою вже існує"));
         }

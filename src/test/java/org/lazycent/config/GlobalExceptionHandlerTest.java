@@ -21,7 +21,6 @@ import static org.mockito.Mockito.when;
 
 class GlobalExceptionHandlerTest {
 
-    private RedirectUtils redirectUtils;
     private GlobalExceptionHandler handler;
 
     @BeforeEach
@@ -34,7 +33,7 @@ class GlobalExceptionHandlerTest {
         messageSource.setFallbackToSystemLocale(false);
         messageSource.setUseCodeAsDefaultMessage(false);
 
-        redirectUtils = mock(RedirectUtils.class);
+        RedirectUtils redirectUtils = mock(RedirectUtils.class);
         when(redirectUtils.redirectToReferer(any()))
                 .thenReturn("redirect:/");
 
@@ -78,9 +77,10 @@ class GlobalExceptionHandlerTest {
         HttpServletRequest request = mock(HttpServletRequest.class);
         RedirectAttributes attrs = new RedirectAttributesModelMap();
 
-        handler.handleBusinessException(
+        String result = handler.handleBusinessException(
                 new ValidationException("custom user message"), request, attrs);
 
+        assertThat(result).isEqualTo("redirect:/");
         assertThat(flashOf(attrs))
                 .containsEntry("errorMessage", "custom user message");
     }
@@ -91,9 +91,10 @@ class GlobalExceptionHandlerTest {
         HttpServletResponse response = mock(HttpServletResponse.class);
         RedirectAttributes attrs = new RedirectAttributesModelMap();
 
-        handler.handleGenericException(
+        String result = handler.handleGenericException(
                 new RuntimeException("boom"), request, response, attrs);
 
+        assertThat(result).isEqualTo("redirect:/");
         Object errorMessage = flashOf(attrs).get("errorMessage");
         assertThat(errorMessage)
                 .as("Повідомлення має бути локалізоване через error.technical")

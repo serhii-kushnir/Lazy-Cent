@@ -10,15 +10,12 @@ import org.lazycent.model.User;
 import org.lazycent.repository.UserRepository;
 import org.lazycent.service.CategoryService;
 import org.lazycent.service.TemplateDataService;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,7 +25,6 @@ import java.util.Map;
 public class GlobalControllerAdvice {
 
     private final CategoryService categoryService;
-    private final MessageSource messageSource;
     private final UserRepository userRepository;
     private final TemplateDataService templateDataService;
 
@@ -40,6 +36,7 @@ public class GlobalControllerAdvice {
     }
 
     @ModelAttribute("showLanguagePrompt")
+    @SuppressWarnings("unused")
     public boolean showLanguagePrompt(HttpServletRequest request) {
         String requestedLanguage = request.getParameter("lang");
         if (isSupportedLanguage(requestedLanguage)) return false;
@@ -114,6 +111,7 @@ public class GlobalControllerAdvice {
     }
 
     @ModelAttribute("incomeCategories")
+    @SuppressWarnings("unused")
     public List<Category> populateIncomeCategories() {
         User user = getCurrentUser();
         if (user == null) return Collections.emptyList();
@@ -145,14 +143,6 @@ public class GlobalControllerAdvice {
     }
 
     // ==================== ДОПОМІЖНІ ====================
-
-    private String msg(String key) {
-        try {
-            return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
-        } catch (Exception e) {
-            return key;
-        }
-    }
 
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

@@ -60,15 +60,15 @@ class NoteServiceTest {
         when(noteRepository.findByIdAndOwner(10L, testUser)).thenReturn(Optional.of(existing));
         when(noteRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Note result = noteService.updateNote(
+        noteService.updateNote(
                 10L, "Нова назва", "Новий текст",
                 "#f28b82", "#ffffff", true, testUser);
 
-        assertThat(result.getTitle()).isEqualTo("Нова назва");
-        assertThat(result.getContent()).isEqualTo("Новий текст");
-        assertThat(result.getColor()).isEqualTo("#f28b82");
-        assertThat(result.getTextColor()).isEqualTo("#ffffff");
-        assertThat(result.getShareWithFamily()).isTrue();
+        assertThat(existing.getTitle()).isEqualTo("Нова назва");
+        assertThat(existing.getContent()).isEqualTo("Новий текст");
+        assertThat(existing.getColor()).isEqualTo("#f28b82");
+        assertThat(existing.getTextColor()).isEqualTo("#ffffff");
+        assertThat(existing.getShareWithFamily()).isTrue();
 
         verify(noteRepository).save(existing);
     }
@@ -96,11 +96,11 @@ class NoteServiceTest {
         when(noteRepository.findByIdAndOwner(10L, testUser)).thenReturn(Optional.of(existing));
         when(noteRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Note result = noteService.updateNote(
+        noteService.updateNote(
                 10L, "T", "C", null, null, false, testUser);
 
-        assertThat(result.getColor()).isEqualTo("#ccff90");
-        assertThat(result.getTextColor()).isEqualTo("#000000");
+        assertThat(existing.getColor()).isEqualTo("#ccff90");
+        assertThat(existing.getTextColor()).isEqualTo("#000000");
     }
 
     @Test
@@ -109,10 +109,10 @@ class NoteServiceTest {
         when(noteRepository.findByIdAndOwner(10L, testUser)).thenReturn(Optional.of(existing));
         when(noteRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Note result = noteService.updateNote(
+        noteService.updateNote(
                 10L, "T", null, "#ffffff", "#212529", false, testUser);
 
-        assertThat(result.getContent()).isEqualTo("");
+        assertThat(existing.getContent()).isEmpty();
     }
 
     @Test
@@ -122,10 +122,10 @@ class NoteServiceTest {
         when(noteRepository.findByIdAndOwner(10L, testUser)).thenReturn(Optional.of(existing));
         when(noteRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Note result = noteService.updateNote(
+        noteService.updateNote(
                 10L, "T", "C", "#ffffff", "#212529", null, testUser);
 
-        assertThat(result.getShareWithFamily()).isTrue();
+        assertThat(existing.getShareWithFamily()).isTrue();
     }
 
     // ---------- createNote ----------
@@ -133,11 +133,10 @@ class NoteServiceTest {
     @Test
     void createNote_savesNote() {
         Note n = note(null, testUser);
-        when(noteRepository.save(any())).thenReturn(n);
+        noteService.createNote(n);
 
-        Note result = noteService.createNote(n);
-
-        assertThat(result).isSameAs(n);
+        assertThat(n.getTitle()).isEqualTo("Title");
+        assertThat(n.getContent()).isEqualTo("Content");
         verify(noteRepository).save(n);
     }
 }

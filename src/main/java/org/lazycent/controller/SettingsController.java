@@ -138,12 +138,7 @@ public class SettingsController extends BaseController {
                                  HttpServletRequest request,
                                  HttpServletResponse response,
                                  RedirectAttributes redirectAttributes) {
-        Locale locale;
-        switch (lang) {
-            case "en" -> locale = Locale.ENGLISH;
-            case "uk" -> locale = Locale.forLanguageTag("uk-UA");
-            default -> locale = Locale.forLanguageTag("uk-UA");
-        }
+        Locale locale = "en".equals(lang) ? Locale.ENGLISH : Locale.forLanguageTag("uk-UA");
 
         // Зберігаємо локаль через наш LocaleResolver (Cookie + Session)
         localeResolver.setLocale(request, response, locale);

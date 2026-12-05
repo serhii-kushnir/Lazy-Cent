@@ -8,6 +8,8 @@ import org.lazycent.model.User;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.LocaleResolver;
@@ -60,7 +62,8 @@ public class WebConfig implements WebMvcConfigurer {
         private static final String COOKIE_NAME = "LAZYCENT_LANG";
 
         @Override
-        public Locale resolveLocale(HttpServletRequest request) {
+        @NonNull
+        public Locale resolveLocale(@NonNull HttpServletRequest request) {
             // 1. Параметр ?lang=... (найвищий пріоритет для миттєвого перемикання)
             String langParam = request.getParameter("lang");
             if (langParam != null) {
@@ -103,13 +106,33 @@ public class WebConfig implements WebMvcConfigurer {
         }
 
         @Override
-        public void setLocale(HttpServletRequest request, HttpServletResponse response, Locale locale) {
+        public void setLocale(@NonNull HttpServletRequest request,
+                              @Nullable HttpServletResponse response,
+                              @Nullable Locale locale) {
+            if (locale == null) {
+                if (response != null) {
+                    Cookie cookie = new Cookie(COOKIE_NAME, "");
+                    cookie.setMaxAge(0);
+                    cookie.setPath("/");
+                    cookie.setHttpOnly(true);
+                    response.addCookie(cookie);
+                }
+                HttpSession session = request.getSession(false);
+                if (session != null) {
+                    session.removeAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME);
+                }
+                LocaleContextHolder.resetLocaleContext();
+                return;
+            }
+
             // Зберігаємо в Cookie (терміном на 1 рік)
             Cookie cookie = new Cookie(COOKIE_NAME, locale.toLanguageTag());
             cookie.setMaxAge(60 * 60 * 24 * 365);
             cookie.setPath("/");
             cookie.setHttpOnly(true);
-            response.addCookie(cookie);
+            if (response != null) {
+                response.addCookie(cookie);
+            }
 
             // Зберігаємо в Сесію
             request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, locale);

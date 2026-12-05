@@ -38,7 +38,7 @@ public class FamilyExpenseCategoryLimit {
     @Column(name = "limit_amount", nullable = false)
     private Double limitAmount;
 
-    @Column(length = 255)
+    @Column
     private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)

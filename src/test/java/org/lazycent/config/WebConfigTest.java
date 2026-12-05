@@ -2,6 +2,7 @@ package org.lazycent.config;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import java.util.Locale;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -49,8 +51,36 @@ class WebConfigTest {
     void localeResolver_usesSessionLocale_whenSet() {
         LocaleResolver resolver = config.localeResolver();
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
+        Objects.requireNonNull(request.getSession())
+                .setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
         assertThat(resolver.resolveLocale(request)).isEqualTo(Locale.ENGLISH);
+    }
+
+    @Test
+    void localeResolver_setsLocaleWithoutResponse() {
+        LocaleResolver resolver = config.localeResolver();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+
+        resolver.setLocale(request, null, Locale.ENGLISH);
+
+        assertThat(resolver.resolveLocale(request)).isEqualTo(Locale.ENGLISH);
+    }
+
+    @Test
+    void localeResolver_clearsLocale_whenLocaleIsNull() {
+        LocaleResolver resolver = config.localeResolver();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        Objects.requireNonNull(request.getSession())
+                .setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.ENGLISH);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        resolver.setLocale(request, response, null);
+
+        assertThat(request.getSession().getAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME)).isNull();
+        assertThat(Objects.requireNonNull(response.getCookie("LAZYCENT_LANG")).getMaxAge()).isZero();
+        assertThat(resolver.resolveLocale(request)).isEqualTo(Locale.forLanguageTag("uk-UA"));
+        assertThat(LocaleContextHolder.getLocale()).isNotEqualTo(Locale.ENGLISH);
+        LocaleContextHolder.resetLocaleContext();
     }
 
     @Test

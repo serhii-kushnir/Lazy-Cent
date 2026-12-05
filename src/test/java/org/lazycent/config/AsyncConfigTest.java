@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 
 import java.lang.reflect.Method;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +38,8 @@ class AsyncConfigTest {
 
     @Test
     void handler_doesNotThrow_whenExceptionIsThrown() throws NoSuchMethodException {
-        AsyncUncaughtExceptionHandler handler = config.getAsyncUncaughtExceptionHandler();
+        AsyncUncaughtExceptionHandler handler = Objects.requireNonNull(
+                config.getAsyncUncaughtExceptionHandler());
         Method method = AsyncConfigTest.class.getDeclaredMethod("dummyMethod");
 
         // Обробник має проковтнути виняток собі в лог, а не кинути його далі
@@ -45,7 +47,7 @@ class AsyncConfigTest {
                 handler.handleUncaughtException(
                         new RuntimeException("SMTP timeout"),
                         method,
-                        new Object[]{"test@example.com"}))
+                        "test@example.com"))
                 .doesNotThrowAnyException();
     }
 

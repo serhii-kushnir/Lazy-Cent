@@ -21,9 +21,6 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class NoteService {
 
-    /** Скільки нотаток показувати за один "завантажити ще" за замовчуванням. */
-    public static final int PAGE_SIZE = 20;
-
     /** Максимальні довжини — мають збігатися з колонками БД (V1). */
     private static final int MAX_TITLE_LENGTH = 255;
     private static final int MAX_CONTENT_LENGTH = 5000;
@@ -98,7 +95,6 @@ public class NoteService {
         Sort base = switch (sortKey == null ? "default" : sortKey) {
             case "title"   -> Sort.by("title").ascending();
             case "created" -> Sort.by("createdAt").descending();
-            case "updated" -> Sort.by("updatedAt").descending();
             case "color"   -> Sort.by("color").ascending();
             default        -> Sort.by("updatedAt").descending();
         };
@@ -113,7 +109,7 @@ public class NoteService {
      * {@code Integer.MAX_VALUE} як LIMIT повертає всі рядки за один запит.
      */
     public static Pageable buildPageable(int page, int size, Sort sort) {
-        int pageSize = (size <= 0) ? Integer.MAX_VALUE : Math.max(1, size);
+        int pageSize = (size <= 0) ? Integer.MAX_VALUE : size;
         return PageRequest.of(Math.max(0, page), pageSize, sort);
     }
 
@@ -155,14 +151,14 @@ public class NoteService {
     // ==================== СТВОРЕННЯ / ОНОВЛЕННЯ ====================
 
     @Transactional
-    public Note createNote(Note note) {
+    public void createNote(Note note) {
         note.setTitle(validateAndTrimTitle(note.getTitle()));
         note.setContent(validateAndTrimContent(note.getContent()));
-        return noteRepository.save(note);
+        noteRepository.save(note);
     }
 
     @Transactional
-    public Note updateNote(Long id, String title, String content,
+    public void updateNote(Long id, String title, String content,
                            String color, String textColor,
                            Boolean shareWithFamily, User user) {
         Note note = getOwnedNote(id, user);
@@ -180,7 +176,7 @@ public class NoteService {
             note.setShareWithFamily(shareWithFamily);
         }
 
-        return noteRepository.save(note);
+        noteRepository.save(note);
     }
 
     // ==================== ВИДАЛЕННЯ ====================
@@ -292,30 +288,10 @@ public class NoteService {
     // ==================== ЧИТАННЯ ====================
 
     @Transactional(readOnly = true)
-    public Page<Note> getActiveNotes(User user, int page) {
-        return getActiveNotes(user, page, PAGE_SIZE, resolveSort("default", false));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> getActiveNotes(User user, int page, int size) {
-        return getActiveNotes(user, page, size, resolveSort("default", false));
-    }
-
-    @Transactional(readOnly = true)
     public Page<Note> getActiveNotes(User user, int page, int size, Sort sort) {
         if (user == null) return Page.empty();
         Pageable pageable = buildPageable(page, size, sort);
         return noteRepository.findByOwnerAndArchivedFalse(user, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> getArchivedNotes(User user, int page) {
-        return getArchivedNotes(user, page, PAGE_SIZE, resolveSort("default", true));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> getArchivedNotes(User user, int page, int size) {
-        return getArchivedNotes(user, page, size, resolveSort("default", true));
     }
 
     @Transactional(readOnly = true)
@@ -328,43 +304,12 @@ public class NoteService {
     // ==================== ПОШУК ====================
 
     @Transactional(readOnly = true)
-    public List<Note> searchNotes(User user, String query) {
-        if (user == null) return List.of();
-        return noteRepository.searchNotes(user, query);
-    }
-
-    @Transactional(readOnly = true)
-    public Note getNoteById(Long id, User user) {
-        return getOwnedNote(id, user);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> searchActiveNotes(User user, String query, int page) {
-        return searchActiveNotes(user, query, page, PAGE_SIZE, resolveSort("default", false));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> searchActiveNotes(User user, String query, int page, int size) {
-        return searchActiveNotes(user, query, page, size, resolveSort("default", false));
-    }
-
-    @Transactional(readOnly = true)
     public Page<Note> searchActiveNotes(User user, String query, int page, int size, Sort sort) {
         if (user == null || query == null || query.trim().isEmpty()) {
             return getActiveNotes(user, page, size, sort);
         }
         Pageable pageable = buildPageable(page, size, sort);
         return noteRepository.searchActive(user, query.trim(), pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> searchArchivedNotes(User user, String query, int page) {
-        return searchArchivedNotes(user, query, page, PAGE_SIZE, resolveSort("default", true));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Note> searchArchivedNotes(User user, String query, int page, int size) {
-        return searchArchivedNotes(user, query, page, size, resolveSort("default", true));
     }
 
     @Transactional(readOnly = true)
@@ -378,14 +323,8 @@ public class NoteService {
 
     // ==================== FAMILY SHARING ====================
 
-    @Transactional(readOnly = true)
-    public List<Note> getFamilySharedNotes(User user) {
-        if (user == null || user.getFamilyId() == null) return List.of();
-        return noteRepository.findSharedWithFamily(user.getFamilyId());
-    }
-
     @Transactional
-    public Note copyNote(Long sourceId, User user) {
+    public void copyNote(Long sourceId, User user) {
         Note source = noteRepository.findByIdWithOwner(sourceId)
                 .orElseThrow(() -> new EntityNotFoundException("Нотатку", sourceId));
 
@@ -406,7 +345,7 @@ public class NoteService {
         copy.setShareWithFamily(false);
         copy.setArchived(false);
         copy.setPinned(false);
-        return noteRepository.save(copy);
+        noteRepository.save(copy);
     }
 
     // ==================== COUNTS ====================

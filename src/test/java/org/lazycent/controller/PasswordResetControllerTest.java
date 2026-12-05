@@ -29,6 +29,7 @@ class PasswordResetControllerTest {
 
     @Autowired private MockMvc mockMvc;
 
+    @Autowired
     @MockBean private PasswordResetService passwordResetService;
 
     @BeforeEach

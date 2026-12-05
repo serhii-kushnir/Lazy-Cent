@@ -29,7 +29,6 @@ class UserServiceOAuth2Test {
 
     private UserRepository userRepository;
     private DemoDataService demoDataService;
-    private FamilyService familyService;        // ← ДОДАНО
     private PasswordEncoder passwordEncoder;
     private UserService service;
 
@@ -45,7 +44,7 @@ class UserServiceOAuth2Test {
 
         userRepository = mock(UserRepository.class);
         demoDataService = mock(DemoDataService.class);
-        familyService = mock(FamilyService.class);   // ← ДОДАНО
+        FamilyService familyService = mock(FamilyService.class);
         passwordEncoder = new BCryptPasswordEncoder();
 
         service = new UserService(
@@ -56,7 +55,7 @@ class UserServiceOAuth2Test {
                 mock(BudgetService.class),
                 mock(NoteService.class),
                 messageSource,
-                familyService                          // ← ДОДАНО 8-й аргумент
+                familyService
         );
 
         when(userRepository.findByProviderAndProviderId(any(), any())).thenReturn(Optional.empty());

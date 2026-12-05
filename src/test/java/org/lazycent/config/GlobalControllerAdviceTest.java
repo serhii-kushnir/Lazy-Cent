@@ -41,7 +41,7 @@ class GlobalControllerAdviceTest {
 
         categoryService = mock(CategoryService.class);
         userRepository = mock(UserRepository.class);
-        advice = new GlobalControllerAdvice(categoryService, messageSource, userRepository,
+        advice = new GlobalControllerAdvice(categoryService, userRepository,
                 new TemplateDataService(messageSource));
     }
 

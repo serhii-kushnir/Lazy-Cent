@@ -14,6 +14,4 @@ public interface BudgetPlanRepository extends JpaRepository<BudgetPlan, Long> {
 
     Optional<BudgetPlan> findByOwnerAndBudgetMonthAndBudgetYearAndPlanType(
             User owner, int month, int year, String planType);
-
-    void deleteByOwnerAndPlanType(User owner, String planType);
 }

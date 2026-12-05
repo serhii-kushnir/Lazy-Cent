@@ -38,7 +38,9 @@ class CategoryRestControllerTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
-    @MockBean private CategoryService categoryService;
+    @Autowired
+    @MockBean
+    private CategoryService categoryService;
 
     private User testUser;
 

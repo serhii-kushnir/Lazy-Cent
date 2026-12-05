@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.lazycent.model.User;
 import org.lazycent.repository.UserRepository;
 import org.lazycent.service.BudgetService;
-import org.lazycent.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,8 +52,9 @@ class DayControllerLocalizationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
-    @MockBean private BudgetService budgetService;
-    @MockBean private CategoryService categoryService;
+    @Autowired
+    @MockBean
+    private BudgetService budgetService;
 
     private User testUser;
 

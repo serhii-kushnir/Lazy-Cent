@@ -61,7 +61,7 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String preferredCurrency = "UAH";
 
-    @Column(nullable = true)
+    @Column
     private String preferredLanguage;
 
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -88,24 +88,8 @@ public class TotalsExportService {
             cell.setCellStyle(headerStyle);
         }
 
-        List<CatRow> rows = new ArrayList<>();
-        double totalExp = total.getTotalExpenses() != null ? total.getTotalExpenses() : 0.0;
-        double totalInc = total.getTotalIncomes() != null ? total.getTotalIncomes() : 0.0;
-        if (total.getExpensesByCategory() != null) {
-            for (Map.Entry<Category, Double> e : total.getExpensesByCategory().entrySet()) {
-                rows.add(new CatRow(e.getKey().getName(), "EXPENSE", e.getValue(),
-                        totalExp > 0 ? e.getValue() / totalExp * 100.0 : 0.0));
-            }
-        }
-        if (total.getIncomesByCategory() != null) {
-            for (Map.Entry<Category, Double> e : total.getIncomesByCategory().entrySet()) {
-                rows.add(new CatRow(e.getKey().getName(), "INCOME", e.getValue(),
-                        totalInc > 0 ? e.getValue() / totalInc * 100.0 : 0.0));
-            }
-        }
-
         int idx = 1;
-        for (CatRow r : rows) {
+        for (CatRow r : buildCategoryRows(total)) {
             Row row2 = sheet.createRow(row++);
             Cell c0 = row2.createCell(0); c0.setCellValue(idx++); c0.setCellStyle(bodyStyle);
             Cell c1 = row2.createCell(1); c1.setCellValue(r.name); c1.setCellStyle(bodyStyle);
@@ -133,6 +117,25 @@ public class TotalsExportService {
     }
 
     private record CatRow(String name, String type, Double amount, double percent) {}
+
+    private List<CatRow> buildCategoryRows(TotalBudget total) {
+        List<CatRow> rows = new ArrayList<>();
+        double totalExp = total.getTotalExpenses() != null ? total.getTotalExpenses() : 0.0;
+        double totalInc = total.getTotalIncomes() != null ? total.getTotalIncomes() : 0.0;
+        if (total.getExpensesByCategory() != null) {
+            for (Map.Entry<Category, Double> expense : total.getExpensesByCategory().entrySet()) {
+                rows.add(new CatRow(expense.getKey().getName(), "EXPENSE", expense.getValue(),
+                        totalExp > 0 ? expense.getValue() / totalExp * 100.0 : 0.0));
+            }
+        }
+        if (total.getIncomesByCategory() != null) {
+            for (Map.Entry<Category, Double> income : total.getIncomesByCategory().entrySet()) {
+                rows.add(new CatRow(income.getKey().getName(), "INCOME", income.getValue(),
+                        totalInc > 0 ? income.getValue() / totalInc * 100.0 : 0.0));
+            }
+        }
+        return rows;
+    }
 
     private int addSummaryRow(Sheet sheet, int rowNum, String label, Double value,
                               CellStyle labelStyle, CellStyle moneyStyle) {

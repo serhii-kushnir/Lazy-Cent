@@ -16,8 +16,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -34,8 +32,11 @@ class SettingsControllerTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
 
+    @Autowired
     @MockBean private UserService userService;
+    @Autowired
     @MockBean private DemoDataService demoDataService;
+    @Autowired
     @MockBean private BudgetService budgetService;
 
     private User testUser;

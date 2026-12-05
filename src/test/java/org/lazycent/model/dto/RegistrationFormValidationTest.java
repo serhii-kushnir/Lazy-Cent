@@ -104,11 +104,11 @@ class RegistrationFormValidationTest {
 
     /**
      * Кожен з цих паролів порушує одну з умов:
-     * - short:           < 6 символів
-     * - nouppercase1!:   немає A-Z
-     * - NOLOWERCASE1!:   немає a-z
-     * - NoDigits!:       немає 0-9
-     * - NoSpecial1:      немає спецсимволу (не-алфанумерик)
+     * - short: < 6 символів
+     * - nouppercase1!: немає A-Z
+     * - NOLOWERCASE1!: немає a-z
+     * - NoDigits!: немає 0-9
+     * - NoSpecial1: немає спецсимволу (не-алфанумерик)
      */
     @ParameterizedTest
     @ValueSource(strings = {
@@ -198,7 +198,7 @@ class RegistrationFormValidationTest {
         RegistrationForm f = validForm();
         // 'ї' — не [a-zA-Z0-9], тому технічно зараховується як "спецсимвол".
         // Але пароль без жодного іншого спецсимволу і з 'ї' — навпаки, валідний
-        // з точки зору нашого regex. Перевіримо що:
+        // з погляду зору нашого regex. Перевіримо що:
         f.setPassword("Passwordї1");
         f.setPasswordConfirm("Passwordї1");
         Set<ConstraintViolation<RegistrationForm>> violations = validator.validate(f);

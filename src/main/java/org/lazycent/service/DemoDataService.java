@@ -131,15 +131,15 @@ public class DemoDataService {
         List<ExpenseCategoryOption> expenseOptions = new ArrayList<>();
         expenseOptions.add(new ExpenseCategoryOption(food, FOOD_DESCRIPTIONS, 40.0, 350.0));
         expenseOptions.add(new ExpenseCategoryOption(transport, TRANSPORT_DESCRIPTIONS, 20.0, 250.0));
-        if (medicine != null) expenseOptions.add(new ExpenseCategoryOption(medicine, MEDICINE_DESCRIPTIONS, 50.0, 600.0));
-        if (clothes != null) expenseOptions.add(new ExpenseCategoryOption(clothes, CLOTHES_DESCRIPTIONS, 200.0, 1500.0));
-        if (miscExpense != null) expenseOptions.add(new ExpenseCategoryOption(miscExpense, MISC_EXPENSE_DESCRIPTIONS, 30.0, 500.0));
+        expenseOptions.add(new ExpenseCategoryOption(medicine, MEDICINE_DESCRIPTIONS, 50.0, 600.0));
+        expenseOptions.add(new ExpenseCategoryOption(clothes, CLOTHES_DESCRIPTIONS, 200.0, 1500.0));
+        expenseOptions.add(new ExpenseCategoryOption(miscExpense, MISC_EXPENSE_DESCRIPTIONS, 30.0, 500.0));
 
         record IncomeCategoryOption(Category category, List<String> descriptions,
                                     double minAmount, double maxAmount) {}
         List<IncomeCategoryOption> incomeOptions = new ArrayList<>();
         incomeOptions.add(new IncomeCategoryOption(tips, TIPS_DESCRIPTIONS, 50.0, 400.0));
-        if (miscIncome != null) incomeOptions.add(new IncomeCategoryOption(miscIncome, MISC_INCOME_DESCRIPTIONS, 100.0, 1000.0));
+        incomeOptions.add(new IncomeCategoryOption(miscIncome, MISC_INCOME_DESCRIPTIONS, 100.0, 1000.0));
 
         int createdDays = 0;
         for (int i = days - 1; i >= 0; i--) {
@@ -202,7 +202,7 @@ public class DemoDataService {
 
             // Зарплата в останній день
             if (i == 0) {
-                Category chosenSalary = random.nextBoolean() && salaryS != null ? salaryS : salaryM;
+                Category chosenSalary = random.nextBoolean() ? salaryS : salaryM;
                 Income salary = new Income();
                 salary.setCategory(chosenSalary);
                 salary.setDescription("Зарплата");

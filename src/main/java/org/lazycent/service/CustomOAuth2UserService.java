@@ -55,7 +55,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      *
      * <p><b>Навіщо окремий {@code protected}-метод:</b> щоб у тестах
      * підмінити його без реального HTTP-виклику. {@code DefaultOAuth2UserService.loadUser()}
-     * робить REST-запит, який у unit-тесті недоступний.
+     * робить REST-запит, який в unit-тесті недоступний.
      */
     protected OAuth2User fetchOAuth2User(OAuth2UserRequest userRequest) {
         return super.loadUser(userRequest);

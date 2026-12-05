@@ -40,7 +40,6 @@ class BudgetPlanningServiceDashboardTest {
     private CategoryBudgetLimitRepository limitRepo;
     private ExpenseRepository expenseRepo;
     private IncomeRepository incomeRepo;
-    private DayBudgetRepository dayRepo;
     private CategoryService categoryService;
     private BudgetPlanningService service;
 
@@ -52,11 +51,10 @@ class BudgetPlanningServiceDashboardTest {
         limitRepo = mock(CategoryBudgetLimitRepository.class);
         expenseRepo = mock(ExpenseRepository.class);
         incomeRepo = mock(IncomeRepository.class);
-        dayRepo = mock(DayBudgetRepository.class);
         categoryService = mock(CategoryService.class);
 
         service = new BudgetPlanningService(
-                planRepo, limitRepo, expenseRepo, incomeRepo, dayRepo, categoryService);
+                planRepo, limitRepo, expenseRepo, incomeRepo, categoryService);
 
         user = new User();
         user.setId(1L);
@@ -243,7 +241,7 @@ class BudgetPlanningServiceDashboardTest {
                 new CategorySummaryDto("B", 90.0, "EXPENSE"),   // 90 %
                 new CategorySummaryDto("C", 50.0, "EXPENSE"))); // 50 %
         when(limitRepo.findByOwnerAndBudgetMonthAndBudgetYear(eq(user), anyInt(), anyInt()))
-                .thenReturn(List.of(limit(a, 100), limit(b, 100), limit(c, 100)));
+                .thenReturn(List.of(limit(a), limit(b), limit(c)));
 
         List<CategoryBudgetDto> rows = dashboardFor(LocalDate.now()).getCategories();
 
@@ -265,10 +263,10 @@ class BudgetPlanningServiceDashboardTest {
         assertThat(dto.getCategoryExpenses()).isEmpty();
     }
 
-    private CategoryBudgetLimit limit(Category cat, double amount) {
+    private CategoryBudgetLimit limit(Category cat) {
         CategoryBudgetLimit l = new CategoryBudgetLimit();
         l.setCategory(cat);
-        l.setLimitAmount(amount);
+        l.setLimitAmount(100.0);
         return l;
     }
 
@@ -350,7 +348,7 @@ class BudgetPlanningServiceDashboardTest {
     @Test
     void saveCategoryLimit_updatesExisting() {
         Category food = category(10, "Їжа");
-        CategoryBudgetLimit existing = limit(food, 100);
+        CategoryBudgetLimit existing = limit(food);
         when(categoryService.getCategoryById(10L, user)).thenReturn(food);
         when(limitRepo.findByCategoryAndOwnerAndBudgetMonthAndBudgetYear(food, user, 10, 2026))
                 .thenReturn(Optional.of(existing));

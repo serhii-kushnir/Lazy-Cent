@@ -3,7 +3,6 @@ package org.lazycent.config;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.lazycent.controller.CategoryRestController;
 import org.lazycent.exception.BusinessException;
 import org.lazycent.exception.EntityNotFoundException;
 import org.lazycent.exception.ValidationException;
@@ -31,6 +30,7 @@ import java.util.Map;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 @Slf4j
+@SuppressWarnings("unused")
 public class RestApiExceptionHandler {
 
     private final MessageSource messageSource;
@@ -78,7 +78,7 @@ public class RestApiExceptionHandler {
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ApiErrorDto> handleBusinessValidation(ValidationException ex,
                                                                 HttpServletRequest request) {
-        log.warn("REST 400 (business) на {}: {}", request.getRequestURI(), ex.getMessage());
+        log.warn("REST 400 (validation rule) на {}: {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorDto.of(400, "Bad Request", ex.getUserMessage(), request.getRequestURI()));
     }

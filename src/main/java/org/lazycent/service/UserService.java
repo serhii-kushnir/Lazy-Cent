@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -32,7 +33,6 @@ public class UserService {
     private final FamilyService familyService;
 
     @Value("${app.demo.random-days:14}")
-    private int demoDays;
 
     // ==================== ПОШУК ====================
 
@@ -67,12 +67,6 @@ public class UserService {
 
         log.info("Зареєстровано нового користувача: {} (id={})", username, savedUser.getId());
         return savedUser;
-    }
-
-    @Deprecated
-    @Transactional
-    public User registerUser(String username, String rawPassword) {
-        return registerUser(username, rawPassword, null);
     }
 
     // ==================== OAuth2 ====================
@@ -199,7 +193,7 @@ public class UserService {
         String base = candidate.length() > 240 ? candidate.substring(0, 240) : candidate;
 
         User owner = userRepository.findByUsername(base).orElse(null);
-        if (owner == null || (selfId != null && owner.getId().equals(selfId))) {
+        if (owner == null || Objects.equals(owner.getId(), selfId)) {
             return base;
         }
 
@@ -207,7 +201,7 @@ public class UserService {
         for (int i = 2; i <= 999; i++) {
             String attempt = base + "_" + i;
             User existing = userRepository.findByUsername(attempt).orElse(null);
-            if (existing == null || (selfId != null && existing.getId().equals(selfId))) {
+            if (existing == null || Objects.equals(existing.getId(), selfId)) {
                 return attempt;
             }
         }
@@ -217,12 +211,6 @@ public class UserService {
         log.warn("Не вдалося знайти унікальний username для '{}', використовую fallback '{}'",
                 base, fallback);
         return fallback;
-    }
-
-    @Deprecated
-    @Transactional
-    public User saveOAuth2User(String provider, String providerId, String email, String name) {
-        return saveOrUpdateOAuth2User(provider, providerId, email, name);
     }
 
     // ==================== ОНОВЛЕННЯ ПРОФІЛЮ ====================
@@ -261,7 +249,7 @@ public class UserService {
             throw new ValidationException(msg("error.password.change.incomplete"));
         }
 
-        if (hasCurrent && hasNew) {
+        if (hasCurrent) {
             if (!passwordEncoder.matches(currentPassword, managedUser.getPassword())) {
                 throw new ValidationException(msg("error.password.current.wrong"));
             }
