@@ -61,9 +61,10 @@ class AuthControllerTest {
                 .getResponse()
                 .getContentAsString();
         assertThat(html)
-                .contains("<link rel=\"preload\" as=\"video\"")
-                .contains("href=\"/video/lazycent-en.mp4\"")
-                .contains("type=\"video/mp4\" fetchpriority=\"high\"");
+                .contains("<link rel=\"preload\" as=\"image\"")
+                .contains("href=\"/img/lazycent/en/home_en.webp\"")
+                .contains("fetchpriority=\"high\"")
+                .doesNotContain("rel=\"preload\" as=\"video\"");
         Matcher matcher = Pattern.compile(
                 "(?s)<script type=\"application/ld\\+json\">(.*?)</script>").matcher(html);
 
