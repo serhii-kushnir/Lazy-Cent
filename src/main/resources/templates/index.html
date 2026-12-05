@@ -91,6 +91,23 @@
         }
     </script>
 
+    <!-- BEGIN PLERDY CODE -->
+    <script data-plerdy_code='1'>
+        (function(w,d){
+            if(w.__plerdyCode)return;
+            w.__plerdyCode=1;
+            w._protocol=w.location.protocol=="https:"?"https://":"http://";
+            w._site_hash_code="e61aee25c1004f1cf5a7ac48305def3f";
+            w._suid=84394;
+            var s=d.createElement("script");
+            s.async=true;
+            s.referrerPolicy="strict-origin-when-cross-origin";
+            s.src="https://a.plerdy.com/public/js/click/main.js?v="+Math.random();
+            d.head.appendChild(s);
+        })(window,document);
+    </script>
+    <!-- END PLERDY CODE -->
+
     <style>
         :root, [data-bs-theme="light"] { --bg: #f2f5f3; --surface: #ffffff; --ink: #13211c; --muted: #4d5f58; --line: #d3ddd8; --coin: #e9a93b; --font: "Manrope", system-ui, -apple-system, sans-serif; }
         [data-bs-theme="dark"] { --bg: #14161a; --surface: #1d2027; --ink: #e6e6e6; --muted: #9aa3b2; --line: #2a2e37; --coin: #f0b94f; }
@@ -333,6 +350,14 @@
 <main th:with="shot=${#locale.language == 'en'} ? 'en' : 'ua'">
     <div class="wrap hero">
         <div class="hero-grid">
+            <div class="shot">
+                <video autoplay loop muted playsinline preload="metadata" width="600" height="338"
+                       th:poster="@{/img/screenshots/index.jpeg}" th:attr="aria-label=#{landing.hero.img.alt}"
+                       th:src="${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
+                       style="border-radius: 8px; width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; background: #000;">
+                    <img th:src="@{/img/screenshots/index.jpeg}" th:alt="#{landing.hero.img.alt}" width="600" height="338">
+                </video>
+            </div>
             <div class="text-center">
                 <p class="tag" th:text="#{landing.hero.tag}">Облік витрат і доходів для себе та сім’ї</p>
                 <h1 th:text="#{landing.hero.title.full}">Lazy Cent: облік витрат, бюджет і аналітика фінансів</h1>
@@ -341,14 +366,6 @@
                     <a class="nav-btn nav-btn-primary" th:href="@{/register}" th:text="#{landing.hero.cta.primary}">Створити акаунт</a>
                     <a class="nav-btn nav-btn-ghost" th:href="@{/login}" th:text="#{landing.hero.cta.secondary}">Увійти</a>
                 </div>
-            </div>
-            <div class="shot">
-                <video autoplay loop muted playsinline preload="metadata" width="600" height="338"
-                       th:poster="@{/img/screenshots/index.jpeg}" th:attr="aria-label=#{landing.hero.img.alt}"
-                       th:src="${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
-                       style="border-radius: 8px; width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; background: #000;">
-                    <img th:src="@{/img/screenshots/index.jpeg}" th:alt="#{landing.hero.img.alt}" width="600" height="338">
-                </video>
             </div>
         </div>
     </div>
