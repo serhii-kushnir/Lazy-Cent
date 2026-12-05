@@ -39,8 +39,18 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("role=\"progressbar\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Choose your language")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Прокрутіть униз — тут більше інформації")));
+    }
+
+    @Test
+    void languagePrompt_isNotShownAfterLanguageIsSelected() throws Exception {
+        mockMvc.perform(get("/").param("lang", "en"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("languagePromptTitle"))))
+                .andExpect(cookie().exists("LAZYCENT_LANG"));
     }
 
     @Test

@@ -18,6 +18,11 @@ public class PageController {
         this.messageSource = messageSource;
     }
 
+    @GetMapping("/")
+    public String index() {
+        return "index";
+    }
+
     @GetMapping("/privacy")
     public String privacy() {
         return localizedPage("privacy");

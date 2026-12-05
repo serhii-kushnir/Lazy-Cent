@@ -1,5 +1,7 @@
 package org.lazycent.config;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.lazycent.model.Category;
 import org.lazycent.model.Currency;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @ControllerAdvice
@@ -34,6 +37,32 @@ public class GlobalControllerAdvice {
     @ModelAttribute("currencySymbol")
     public String getCurrencySymbol() {
         return templateDataService.currencySymbol();
+    }
+
+    @ModelAttribute("showLanguagePrompt")
+    public boolean showLanguagePrompt(HttpServletRequest request) {
+        String requestedLanguage = request.getParameter("lang");
+        if (isSupportedLanguage(requestedLanguage)) return false;
+
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("LAZYCENT_LANG".equals(cookie.getName())
+                        && isSupportedLanguage(cookie.getValue())) {
+                    return false;
+                }
+            }
+        }
+
+        User user = getCurrentUser();
+        return user == null || user.getPreferredLanguage() == null
+                || user.getPreferredLanguage().isBlank();
+    }
+
+    private boolean isSupportedLanguage(String language) {
+        if (language == null) return false;
+        String normalized = language.toLowerCase(Locale.ROOT);
+        return normalized.equals("uk") || normalized.equals("uk-ua") || normalized.equals("en");
     }
 
     @ModelAttribute("preferredCurrency")

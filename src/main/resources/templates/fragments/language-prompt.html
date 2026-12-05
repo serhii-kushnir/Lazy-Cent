@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="languagePrompt">
+    <style>
+        .language-prompt {
+            width: min(440px, calc(100% - 32px));
+            max-width: none;
+            padding: 2rem;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 1rem;
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+            text-align: center;
+        }
+        .language-prompt::backdrop { background: rgba(15, 23, 42, .62); backdrop-filter: blur(3px); }
+        .language-prompt h2 { margin: 0 0 .5rem; font-size: 1.4rem; font-weight: 700; }
+        .language-prompt p { margin: 0 0 1.5rem; color: var(--bs-secondary-color); }
+        .language-prompt-options { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+        .language-prompt-options a { padding: .8rem 1rem; border-radius: .65rem; font-weight: 700; }
+        @media (max-width: 420px) {
+            .language-prompt { padding: 1.5rem; }
+            .language-prompt-options { grid-template-columns: 1fr; }
+        }
+    </style>
+    <dialog class="language-prompt" th:if="${showLanguagePrompt}"
+            aria-labelledby="languagePromptTitle" aria-describedby="languagePromptDescription">
+        <div class="language-prompt-options">
+            <a class="btn btn-primary" th:href="@{''(lang='uk')}" lang="uk">Українська</a>
+            <a class="btn btn-outline-primary" th:href="@{''(lang='en')}" lang="en">English</a>
+        </div>
+    </dialog>
+    <script>
+        (function () {
+            const prompt = document.querySelector('.language-prompt');
+            if (!prompt) return;
+            if (typeof prompt.showModal === 'function') prompt.showModal();
+            else prompt.setAttribute('open', '');
+        })();
+    </script>
+</th:block>
+</body>
+</html>
