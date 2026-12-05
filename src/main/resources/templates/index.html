@@ -45,6 +45,9 @@
     <link rel="preload" as="image"
           th:href="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
           fetchpriority="high">
+    <link rel="preload" as="video"
+          th:href="${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
+          type="video/mp4" fetchpriority="high">
     <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

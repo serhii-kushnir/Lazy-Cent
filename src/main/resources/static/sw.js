@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'lazycent-static-v2';   // ← bump при зміні ASSETS
+const CACHE_VERSION = 'lazycent-static-v3';   // ← bump при зміні ASSETS
 const HTML_CACHE    = `${CACHE_VERSION}-html`;
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 
