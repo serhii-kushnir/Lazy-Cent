@@ -1,5 +1,7 @@
 package org.lazycent.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -7,6 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,6 +24,9 @@ class AuthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
     void loginPage_isAccessibleAnonymously() throws Exception {
@@ -42,6 +51,23 @@ class AuthControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Оберіть мову")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Прокрутіть униз — тут більше інформації")));
+    }
+
+    @Test
+    void landingPage_structuredDataIsValidLocalizedJson() throws Exception {
+        String html = mockMvc.perform(get("/").param("lang", "en"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        Matcher matcher = Pattern.compile(
+                "(?s)<script type=\"application/ld\\+json\">(.*?)</script>").matcher(html);
+
+        assertThat(matcher.find()).isTrue();
+        JsonNode structuredData = objectMapper.readTree(matcher.group(1).trim());
+        JsonNode app = structuredData.path("@graph").get(1);
+        assertThat(app.path("inLanguage").asText()).isEqualTo("en");
+        assertThat(app.path("description").asText()).contains("Track");
     }
 
     @Test

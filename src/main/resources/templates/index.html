@@ -52,46 +52,7 @@
     <link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
 
     <!-- Structured data. TODO: додайте "sameAs" для Person з РЕАЛЬНИМИ посиланнями (LinkedIn, GitHub) -->
-    <script type="application/ld+json" th:inline="javascript">
-        {
-            "@context": "https://schema.org",
-            "@graph": [
-                {
-                    "@type": "WebSite",
-                    "@id": "https://lazycent.com/#website",
-                    "url": "https://lazycent.com/",
-                    "name": "Lazy Cent",
-                    "inLanguage": ["uk", "en"]
-                },
-                {
-                    "@type": "SoftwareApplication",
-                    "@id": "https://lazycent.com/#app",
-                    "name": "Lazy Cent",
-                    "url": "https://lazycent.com/",
-                    "description": /*[[#{landing.meta.description}]]*/ "Lazy Cent",
-                    "inLanguage": /*[[${#locale.language}]]*/ "uk",
-                    "operatingSystem": "Web",
-                    "applicationCategory": "FinanceApplication",
-                    "image": /*[[${ogImg}]]*/ "https://lazycent.com/img/og-uk.png",
-                    "screenshot": [
-                        "https://lazycent.com/img/lazycent/ua/budget_ua.png",
-                        "https://lazycent.com/img/lazycent/ua/totals_ua.png",
-                        "https://lazycent.com/img/lazycent/ua/all-days_ua.png"
-                    ],
-                    "datePublished": "2026-01-15",
-                    "dateModified": "2026-11-26",
-                    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UAH" },
-                    "author": { "@id": "https://lazycent.com/#author" }
-                },
-                {
-                    "@type": "Person",
-                    "@id": "https://lazycent.com/#author",
-                    "name": "Serhii Kushnir",
-                    "url": "https://lazycent.com/about"
-                }
-            ]
-        }
-    </script>
+    <script type="application/ld+json" th:utext="${structuredData}"></script>
 
     <!-- BEGIN PLERDY CODE -->
     <script data-plerdy_code='1'>
@@ -111,7 +72,7 @@
     <!-- END PLERDY CODE -->
 
     <style>
-        :root, [data-bs-theme="light"] { --bg: #f2f5f3; --surface: #ffffff; --ink: #13211c; --muted: #4d5f58; --line: #d3ddd8; --coin: #e9a93b; --font: "Manrope", system-ui, -apple-system, sans-serif; }
+        :root, [data-bs-theme="light"] { --bg: #f2f5f3; --surface: #ffffff; --ink: #13211c; --muted: #4d5f58; --line: #d3ddd8; --coin: #e9a93b; --font: "Manrope", system-ui, -apple-system, sans-serif; --scroll-progress: 0; }
         [data-bs-theme="dark"] { --bg: #14161a; --surface: #1d2027; --ink: #e6e6e6; --muted: #9aa3b2; --line: #2a2e37; --coin: #f0b94f; }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; scroll-padding-top: 80px; }

@@ -1,5 +1,7 @@
 package org.lazycent.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
@@ -8,18 +10,63 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Locale;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class PageController {
 
     private final MessageSource messageSource;
+    private final ObjectMapper objectMapper;
 
-    public PageController(MessageSource messageSource) {
+    public PageController(MessageSource messageSource, ObjectMapper objectMapper) {
         this.messageSource = messageSource;
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping("/")
-    public String index() {
+    public String index(Model model) throws JsonProcessingException {
+        Locale locale = LocaleContextHolder.getLocale();
+        boolean english = "en".equals(locale.getLanguage());
+        Map<String, Object> structuredData = Map.of(
+                "@context", "https://schema.org",
+                "@graph", List.of(
+                        Map.of(
+                                "@type", "WebSite",
+                                "@id", "https://lazycent.com/#website",
+                                "url", "https://lazycent.com/",
+                                "name", "Lazy Cent",
+                                "inLanguage", List.of("uk", "en")),
+                        Map.ofEntries(
+                                Map.entry("@type", "SoftwareApplication"),
+                                Map.entry("@id", "https://lazycent.com/#app"),
+                                Map.entry("name", "Lazy Cent"),
+                                Map.entry("url", "https://lazycent.com/"),
+                                Map.entry("description", messageSource.getMessage("landing.meta.description", null, locale)),
+                                Map.entry("inLanguage", locale.getLanguage()),
+                                Map.entry("operatingSystem", "Web"),
+                                Map.entry("applicationCategory", "FinanceApplication"),
+                                Map.entry("image", english
+                                        ? "https://lazycent.com/img/og-en.png"
+                                        : "https://lazycent.com/img/og-uk.png"),
+                                Map.entry("screenshot", List.of(
+                                        "https://lazycent.com/img/lazycent/ua/budget_ua.png",
+                                        "https://lazycent.com/img/lazycent/ua/totals_ua.png",
+                                        "https://lazycent.com/img/lazycent/ua/all-days_ua.png")),
+                                Map.entry("datePublished", "2026-01-15"),
+                                Map.entry("dateModified", "2026-11-26"),
+                                Map.entry("offers", Map.of(
+                                        "@type", "Offer",
+                                        "price", "0",
+                                        "priceCurrency", "UAH")),
+                                Map.entry("author", Map.of("@id", "https://lazycent.com/#author"))),
+                        Map.of(
+                                "@type", "Person",
+                                "@id", "https://lazycent.com/#author",
+                                "name", "Serhii Kushnir",
+                                "url", "https://lazycent.com/about")));
+        String structuredDataJson = objectMapper.writeValueAsString(structuredData)
+                .replace("<", "\\u003c");
+        model.addAttribute("structuredData", structuredDataJson);
         return "index";
     }
 
