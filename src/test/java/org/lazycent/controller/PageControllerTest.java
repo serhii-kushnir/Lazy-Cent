@@ -1,14 +1,16 @@
 package org.lazycent.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PageControllerTest {
 
     @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper objectMapper;
 
     @Test
     void privacy_accessibleAnonymously() throws Exception {
@@ -85,11 +88,25 @@ class PageControllerTest {
 
     @Test
     void topicLandingPages_areLocalized() throws Exception {
-        mockMvc.perform(get("/income-tracker").param("lang", "en"))
+        String html = mockMvc.perform(get("/income-tracker").param("lang", "en"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Track income and see progress toward a monthly goal")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "https://lazycent.com/income-tracker?lang=en")));
+                        "https://lazycent.com/income-tracker?lang=en")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        Matcher matcher = Pattern.compile(
+                "(?s)<script type=\"application/ld\\+json\">(.*?)</script>").matcher(html);
+
+        assertThat(matcher.find()).isTrue();
+        JsonNode structuredData = objectMapper.readTree(matcher.group(1).trim());
+        assertThat(structuredData.path("name").asText())
+                .isEqualTo("Income Tracker and Monthly Income Planning | Lazy Cent");
+        assertThat(structuredData.path("description").asText()).contains("Track income");
+        assertThat(structuredData.path("inLanguage").asText()).isEqualTo("en");
+        assertThat(structuredData.path("url").asText())
+                .isEqualTo("https://lazycent.com/income-tracker?lang=en");
     }
 }

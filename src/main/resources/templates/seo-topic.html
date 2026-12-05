@@ -22,21 +22,7 @@
     <link rel="icon" href="/logo.png">
     <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
-    <script type="application/ld+json" th:inline="javascript">
-        {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": /*[[${seoTitle}]]*/ "Lazy Cent",
-            "description": /*[[${seoDescription}]]*/ "Personal finance tools",
-            "url": /*[[${seoCanonicalUrl}]]*/ "https://lazycent.com/",
-            "inLanguage": /*[[${#locale.language}]]*/ "uk",
-            "isPartOf": {
-                "@type": "WebSite",
-                "name": "Lazy Cent",
-                "url": "https://lazycent.com/"
-            }
-        }
-    </script>
+    <script type="application/ld+json" th:utext="${seoStructuredData}"></script>
     <!-- BEGIN PLERDY CODE -->
     <script data-plerdy_code='1'>
         (function(w,d){

@@ -109,27 +109,40 @@ public class PageController {
     }
 
     @GetMapping("/family-expenses")
-    public String familyExpenses(Model model) {
+    public String familyExpenses(Model model) throws JsonProcessingException {
         return seoTopic(model, "family-expenses", "seo.familyExpenses");
     }
 
     @GetMapping("/budget-planning")
-    public String budgetPlanning(Model model) {
+    public String budgetPlanning(Model model) throws JsonProcessingException {
         return seoTopic(model, "budget-planning", "seo.budgetPlanning");
     }
 
     @GetMapping("/income-tracker")
-    public String incomeTracker(Model model) {
+    public String incomeTracker(Model model) throws JsonProcessingException {
         return seoTopic(model, "income-tracker", "seo.incomeTracker");
     }
 
-    private String seoTopic(Model model, String slug, String messagePrefix) {
+    private String seoTopic(Model model, String slug, String messagePrefix) throws JsonProcessingException {
         Locale locale = LocaleContextHolder.getLocale();
         boolean english = "en".equals(locale.getLanguage());
         String canonicalUrl = "https://lazycent.com/" + slug + (english ? "?lang=en" : "");
+        Map<String, Object> structuredData = Map.of(
+                "@context", "https://schema.org",
+                "@type", "WebPage",
+                "name", message(messagePrefix + ".title", locale),
+                "description", message(messagePrefix + ".description", locale),
+                "url", canonicalUrl,
+                "inLanguage", locale.getLanguage(),
+                "isPartOf", Map.of(
+                        "@type", "WebSite",
+                        "name", "Lazy Cent",
+                        "url", "https://lazycent.com/"));
 
         model.addAttribute("seoTitle", message(messagePrefix + ".title", locale));
         model.addAttribute("seoDescription", message(messagePrefix + ".description", locale));
+        model.addAttribute("seoStructuredData", objectMapper.writeValueAsString(structuredData)
+                .replace("<", "\\u003c"));
         model.addAttribute("seoHeading", message(messagePrefix + ".heading", locale));
         model.addAttribute("seoIntro", message(messagePrefix + ".intro", locale));
         model.addAttribute("seoStepsHeading", message(messagePrefix + ".stepsHeading", locale));
