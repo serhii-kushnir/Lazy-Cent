@@ -37,7 +37,10 @@ class AuthControllerTest {
     void landingPage_isAccessibleAnonymously() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("index"));
+                .andExpect(view().name("index"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("role=\"progressbar\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Прокрутіть униз — тут більше інформації")));
     }
 
     @Test
