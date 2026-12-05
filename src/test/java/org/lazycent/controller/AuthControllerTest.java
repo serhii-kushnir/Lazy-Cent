@@ -64,6 +64,10 @@ class AuthControllerTest {
                 .contains("<link rel=\"preload\" as=\"image\"")
                 .contains("href=\"/img/lazycent/en/home_en.webp\"")
                 .contains("fetchpriority=\"high\"")
+                .contains("<img id=\"heroPoster\"")
+                .contains("fetchpriority=\"high\"")
+                .contains("data-src=\"/video/lazycent-en.mp4\"")
+                .doesNotContain("id=\"heroVideo\" autoplay loop muted playsinline preload=\"none\" src=")
                 .doesNotContain("rel=\"preload\" as=\"video\"");
         Matcher matcher = Pattern.compile(
                 "(?s)<script type=\"application/ld\\+json\">(.*?)</script>").matcher(html);

@@ -124,6 +124,8 @@
         .scroll-percent { min-width: 46px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .78rem; font-weight: 800; line-height: 1.4; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
         @keyframes scroll-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
         .shot { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; box-shadow: 12px 12px 0 var(--coin); transition: transform 0.3s; overflow: hidden; }
+        .hero .shot { position: relative; }
+        .hero .shot #heroVideo { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); opacity: 0; transition: opacity .2s ease; }
         .shot:hover { transform: translateY(-5px); }
         .shot img, .shot video { border-radius: 8px; width: 100%; height: auto; display: block; object-fit: cover; }
         section { padding: 64px 0; }
@@ -343,13 +345,13 @@
     <div class="wrap hero">
         <div class="hero-grid">
             <div class="shot">
-                <video autoplay loop muted playsinline preload="metadata" width="600" height="338"
-                       th:poster="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
-                       th:attr="aria-label=#{landing.hero.img.alt}"
-                       th:src="${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
+                <img id="heroPoster"
+                       th:src="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
+                       th:alt="#{landing.hero.img.alt}" width="600" height="338" fetchpriority="high"
                        style="border-radius: 8px; width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; background: #000;">
-                    <img th:src="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
-                         th:alt="#{landing.hero.img.alt}" width="600" height="338">
+                <video id="heroVideo" autoplay loop muted playsinline preload="none"
+                       th:attr="data-src=${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
+                       aria-hidden="true" width="600" height="338">
                 </video>
             </div>
             <div class="text-center">
@@ -765,6 +767,30 @@
 
 <div th:replace="~{fragments/language-prompt :: languagePrompt}"></div>
 
+<script>
+    (function () {
+        const video = document.getElementById('heroVideo');
+        const poster = document.getElementById('heroPoster');
+        if (!video || !poster) return;
+
+        function loadHeroVideo() {
+            window.setTimeout(function () {
+                video.addEventListener('playing', function () {
+                    poster.style.visibility = 'hidden';
+                    video.style.opacity = '1';
+                }, { once: true });
+                video.src = video.dataset.src;
+                video.load();
+            }, 2500);
+        }
+
+        if (document.readyState === 'complete') {
+            loadHeroVideo();
+        } else {
+            window.addEventListener('load', loadHeroVideo, { once: true });
+        }
+    })();
+</script>
 <script>
     (function () {
         const guide = document.querySelector('.scroll-guide');
