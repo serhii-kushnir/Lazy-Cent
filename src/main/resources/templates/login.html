@@ -199,14 +199,14 @@
                 <div class="mb-3">
                     <label for="username" class="form-label fw-semibold" th:text="#{auth.login.username}">Ім'я користувача</label>
                     <input type="text" class="form-control" id="username" name="username"
-                           th:placeholder="#{auth.login.usernamePlaceholder}" required autofocus>
+                           th:placeholder="#{auth.login.usernamePlaceholder}" autocomplete="username" required autofocus>
                 </div>
 
                 <div class="mb-3">
                     <label for="password" class="form-label fw-semibold" th:text="#{auth.login.password}">Пароль</label>
                     <div class="password-toggle-group">
                         <input type="password" class="form-control" id="password" name="password"
-                               th:placeholder="#{auth.login.passwordPlaceholder}" required>
+                               th:placeholder="#{auth.login.passwordPlaceholder}" autocomplete="current-password" required>
                         <button type="button" class="password-toggle-btn" id="togglePassword" th:title="#{auth.login.togglePassword}">
                             <i class="fas fa-eye" id="togglePasswordIcon"></i>
                         </button>

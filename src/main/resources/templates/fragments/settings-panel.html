@@ -76,6 +76,7 @@
                         <label class="form-label fw-semibold" th:text="#{settings.profile.email}">Email</label>
                         <input type="email" class="form-control" name="email"
                                th:value="${userEmail}"
+                               autocomplete="username"
                                th:disabled="${isOAuth2User}"
                                th:readonly="${isOAuth2User}"
                                id="profileEmail"
