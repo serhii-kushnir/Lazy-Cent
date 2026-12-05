@@ -39,7 +39,7 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("role=\"progressbar\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Choose your language")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Оберіть мову")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Прокрутіть униз — тут більше інформації")));
     }

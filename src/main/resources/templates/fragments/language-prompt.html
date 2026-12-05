@@ -26,9 +26,11 @@
     </style>
     <dialog class="language-prompt" th:if="${showLanguagePrompt}"
             aria-labelledby="languagePromptTitle" aria-describedby="languagePromptDescription">
+        <h2 id="languagePromptTitle" th:text="#{language.prompt.title}">Оберіть мову</h2>
+        <p id="languagePromptDescription" th:text="#{settings.language.choose}">Оберіть мову інтерфейсу</p>
         <div class="language-prompt-options">
-            <a class="btn btn-primary" th:href="@{''(lang='uk')}" lang="uk">Українська</a>
-            <a class="btn btn-outline-primary" th:href="@{''(lang='en')}" lang="en">English</a>
+            <a class="btn btn-primary" th:href="@{''(lang='uk')}" lang="uk" th:text="#{lang.uk}">Українська</a>
+            <a class="btn btn-outline-primary" th:href="@{''(lang='en')}" lang="en" th:text="#{lang.en}">English</a>
         </div>
     </dialog>
     <script>
