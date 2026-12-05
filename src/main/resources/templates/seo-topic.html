@@ -61,16 +61,36 @@
         body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.05rem/1.7 system-ui, sans-serif; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
-        .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+        .wrap { width: 100%; max-width: 1920px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 48px); }
         header { border-bottom: 1px solid var(--line); background: var(--surface); }
-        .bar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .bar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.15rem; font-weight: 800; }
         .brand img { width: 34px; height: 34px; }
-        .nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-        .nav a { padding: 8px 12px; color: var(--ink); font-weight: 500; border-radius: 8px; transition: background .2s; }
+        .nav { display: flex; align-items: center; gap: 4px; }
+        .nav a { padding: 8px 9px; color: var(--ink); font-weight: 500; border-radius: 8px; transition: background .2s; white-space: nowrap; }
         .nav a:hover { background: var(--line); text-decoration: none; }
-        .nav .nav-btn { height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); font-size: .95rem; font-weight: 700; white-space: nowrap; }
-        .nav .nav-btn:hover { background: rgba(13, 110, 253, .1); }
+        .nav .nav-btn { height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+        .nav .nav-btn-primary { background: var(--accent); color: #fff; }
+        .nav .nav-btn-primary:hover { filter: brightness(1.1); }
+        .nav .nav-btn-ghost:hover { background: rgba(13, 110, 253, .1); }
+        .theme-toggle-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
+        .theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .lang-switch { height: 40px; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+        .lang-switch a { height: 100%; display: flex; align-items: center; padding: 0 9px; border-radius: 6px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+        .lang-switch a.active { background: var(--accent); color: #fff; }
+        .nav-toggle { display: none; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-weight: 650; }
+        .mobile-nav { display: none; padding: 8px 0 16px; }
+        .mobile-nav.active { display: flex; flex-direction: column; gap: 4px; }
+        .mobile-nav > a:not(.nav-btn) { padding: 10px 12px; border-radius: 8px; color: var(--ink); font-weight: 600; }
+        .mobile-nav > a:not(.nav-btn):hover { background: var(--line); text-decoration: none; }
+        .mobile-nav .mobile-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .mobile-nav .mobile-actions .lang-switch { flex: 1; }
+        .mobile-nav .mobile-actions .lang-switch a { flex: 1; justify-content: center; }
+        .mobile-nav .mobile-actions .nav-btn { flex: 1; width: auto; height: 40px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--accent); border-radius: 8px; font-size: .9rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; transition: all .2s ease; }
+        .mobile-nav .mobile-actions .nav-btn-ghost { background: transparent; color: var(--accent); }
+        .mobile-nav .mobile-actions .nav-btn-ghost:hover { background: rgba(13, 110, 253, .1); transform: translateY(-1px); }
+        .mobile-nav .mobile-actions .nav-btn-primary { background: var(--accent); color: #fff; }
+        .mobile-nav .mobile-actions .nav-btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(13, 110, 253, .3); }
         .hero { padding: clamp(52px, 9vw, 100px) 0 48px; }
         .eyebrow { color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .82rem; }
         h1 { max-width: 900px; margin: 8px 0 20px; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.12; letter-spacing: -.035em; }
@@ -99,27 +119,28 @@
         .faq-item p { margin: 0; }
         footer { padding: 24px 0; background: var(--surface); border-top: 1px solid var(--line); color: var(--muted); }
         footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-        @media (max-width: 760px) {
+        @media (max-width: 1040px) {
             .wrap { padding-inline: 18px; }
-            .bar { padding-block: 12px; align-items: flex-start; }
-            .nav { justify-content: flex-end; gap: 8px 12px; font-size: .9rem; }
+            .nav { display: none; }
+            .nav-toggle { display: inline-flex; align-items: center; gap: 8px; }
             .content-grid { grid-template-columns: 1fr; }
             .aside { position: static; grid-row: 1; }
         }
         @media (max-width: 480px) {
-            .bar { flex-direction: column; gap: 8px; }
-            .nav { justify-content: flex-start; }
+            .mobile-nav .mobile-actions { flex-wrap: wrap; }
+            .mobile-nav .mobile-actions .lang-switch { flex-basis: calc(100% - 50px); }
             .cta .button { width: 100%; }
         }
     </style>
     <script>
         (function () {
-            try {
-                var savedTheme = localStorage.getItem('lazycent-theme');
-                if (savedTheme === 'dark' || savedTheme === 'light') {
-                    document.documentElement.setAttribute('data-bs-theme', savedTheme);
-                }
-            } catch (error) {}
+            var savedTheme = null;
+            try { savedTheme = localStorage.getItem('lazycent-theme'); } catch (error) {}
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+            }
         })();
     </script>
 </head>
@@ -135,9 +156,40 @@
             <a th:href="@{/family-expenses(lang=${#locale.language})}" th:text="#{seo.nav.familyExpenses}">Сімейні витрати</a>
             <a th:href="@{/budget-planning(lang=${#locale.language})}" th:text="#{seo.nav.budgetPlanning}">Планування бюджету</a>
             <a th:href="@{/income-tracker(lang=${#locale.language})}" th:text="#{seo.nav.incomeTracker}">Облік доходів</a>
-            <a class="nav-btn" th:href="@{/login(lang=${#locale.language})}" th:text="#{nav.login}">Увійти</a>
+            <a class="nav-btn nav-btn-ghost" th:href="@{/login(lang=${#locale.language})}" th:text="#{nav.login}">Увійти</a>
+            <a class="nav-btn nav-btn-primary" th:href="@{/register(lang=${#locale.language})}" th:text="#{nav.register}">Реєстрація</a>
+            <button class="theme-toggle-btn" id="themeToggle" type="button" th:title="#{settings.theme}" th:aria-label="#{settings.theme}">
+                <i class="fas fa-moon" aria-hidden="true"></i>
+            </button>
+            <div class="lang-switch" th:aria-label="#{seo.language.label}">
+                <a th:href="@{''(lang='uk')}" lang="uk" hreflang="uk" th:classappend="${#locale.language == 'uk'} ? 'active'">UA</a>
+                <a th:href="@{''(lang='en')}" lang="en" hreflang="en" th:classappend="${#locale.language == 'en'} ? 'active'">EN</a>
+            </div>
         </nav>
+        <button class="nav-toggle" id="navToggle" type="button" aria-controls="mobileNav" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+            <span th:text="#{nav.menu}">Меню</span>
+        </button>
     </div>
+    <nav class="wrap mobile-nav" id="mobileNav" th:aria-label="#{seo.nav.label}">
+        <a th:href="@{/(lang=${#locale.language})}" th:text="#{seo.nav.home}">Головна</a>
+        <a th:href="@{/family-expenses(lang=${#locale.language})}" th:text="#{seo.nav.familyExpenses}">Сімейні витрати</a>
+        <a th:href="@{/budget-planning(lang=${#locale.language})}" th:text="#{seo.nav.budgetPlanning}">Планування бюджету</a>
+        <a th:href="@{/income-tracker(lang=${#locale.language})}" th:text="#{seo.nav.incomeTracker}">Облік доходів</a>
+        <div class="mobile-actions">
+            <a class="nav-btn nav-btn-ghost" th:href="@{/login(lang=${#locale.language})}" th:text="#{nav.login}">Увійти</a>
+            <a class="nav-btn nav-btn-primary" th:href="@{/register(lang=${#locale.language})}" th:text="#{nav.register}">Реєстрація</a>
+        </div>
+        <div class="mobile-actions">
+            <div class="lang-switch" th:aria-label="#{seo.language.label}">
+                <a th:href="@{''(lang='uk')}" lang="uk" hreflang="uk" th:classappend="${#locale.language == 'uk'} ? 'active'">UA</a>
+                <a th:href="@{''(lang='en')}" lang="en" hreflang="en" th:classappend="${#locale.language == 'en'} ? 'active'">EN</a>
+            </div>
+            <button class="theme-toggle-btn" id="mobileThemeToggle" type="button" th:title="#{settings.theme}" th:aria-label="#{settings.theme}">
+                <i class="fas fa-moon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </nav>
 </header>
 
 <main class="wrap">
@@ -194,5 +246,44 @@
     </div>
 </footer>
 <div th:replace="~{fragments/language-prompt :: languagePrompt}"></div>
+<script>
+    (function () {
+        var themeButtons = [document.getElementById('themeToggle'), document.getElementById('mobileThemeToggle')];
+        function updateThemeIcons() {
+            var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+            themeButtons.forEach(function (button) {
+                if (button) button.querySelector('i').className = dark ? 'fas fa-sun' : 'fas fa-moon';
+            });
+        }
+        updateThemeIcons();
+        themeButtons.forEach(function (button) {
+            if (!button) return;
+            button.addEventListener('click', function () {
+                var nextTheme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', nextTheme);
+                try { localStorage.setItem('lazycent-theme', nextTheme); } catch (error) {}
+                updateThemeIcons();
+            });
+        });
+
+        var navToggle = document.getElementById('navToggle');
+        var mobileNav = document.getElementById('mobileNav');
+        if (navToggle && mobileNav) {
+            navToggle.addEventListener('click', function () {
+                var isOpen = mobileNav.classList.toggle('active');
+                navToggle.setAttribute('aria-expanded', String(isOpen));
+                navToggle.querySelector('i').className = isOpen ? 'fas fa-times' : 'fas fa-bars';
+            });
+            mobileNav.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (link.closest('.lang-switch')) return;
+                    mobileNav.classList.remove('active');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    navToggle.querySelector('i').className = 'fas fa-bars';
+                });
+            });
+        }
+    })();
+</script>
 </body>
 </html>

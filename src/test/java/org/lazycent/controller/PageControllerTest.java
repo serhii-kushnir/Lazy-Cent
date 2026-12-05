@@ -66,7 +66,11 @@ class PageControllerTest {
                         "Облік сімейних витрат без втрати особистого контролю")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "https://lazycent.com/family-expenses")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("index, follow")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("index, follow")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Реєстрація")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("themeToggle")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"?lang=en\" lang=\"en\"")));
 
         mockMvc.perform(get("/budget-planning").param("lang", "uk"))
                 .andExpect(status().isOk())
