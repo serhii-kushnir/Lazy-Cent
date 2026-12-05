@@ -42,7 +42,9 @@
 
     <link rel="icon" href="/logo.png">
     <!-- Постер героя — LCP-елемент -->
-    <link rel="preload" as="image" th:href="@{/img/screenshots/index.jpeg}" fetchpriority="high">
+    <link rel="preload" as="image"
+          th:href="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
+          fetchpriority="high">
     <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,10 +383,12 @@
         <div class="hero-grid">
             <div class="shot">
                 <video autoplay loop muted playsinline preload="metadata" width="600" height="338"
-                       th:poster="@{/img/screenshots/index.jpeg}" th:attr="aria-label=#{landing.hero.img.alt}"
+                       th:poster="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
+                       th:attr="aria-label=#{landing.hero.img.alt}"
                        th:src="${#locale.language == 'en' ? '/video/lazycent-en.mp4' : '/video/lazycent-ua.mp4'}"
                        style="border-radius: 8px; width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; background: #000;">
-                    <img th:src="@{/img/screenshots/index.jpeg}" th:alt="#{landing.hero.img.alt}" width="600" height="338">
+                    <img th:src="${#locale.language == 'en' ? '/img/lazycent/en/home_en.webp' : '/img/lazycent/ua/home_ua.webp'}"
+                         th:alt="#{landing.hero.img.alt}" width="600" height="338">
                 </video>
             </div>
             <div class="text-center">
