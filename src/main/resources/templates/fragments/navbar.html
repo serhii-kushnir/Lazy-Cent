@@ -19,8 +19,12 @@
         <div class="d-flex d-lg-none align-items-center gap-2 ms-auto">
 
             <!-- Кнопка «+» (тільки для авторизованих) -->
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickTransactionModal" title="Add transaction" aria-label="Add transaction" style="height: 44.6px;width: 47.6px;">
-                <i class="fas fa-plus"></i>
+            <button sec:authorize="isAuthenticated()" type="button" class="btn btn-primary btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#quickTransactionModal"
+                    th:title="#{nav.addTransaction}" th:aria-label="#{nav.addTransaction}"
+                    style="height: 44.6px; min-width: 90px;">
+                <i class="fas fa-plus me-1" aria-hidden="true"></i>
+                <span th:text="#{btn.add}">Додати</span>
             </button>
 
             <!-- Гамбургер «Меню» -->
